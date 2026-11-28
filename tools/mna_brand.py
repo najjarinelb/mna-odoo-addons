@@ -144,6 +144,10 @@ def make_icon(path, code):
 
 MODULES = [
     # repo, module, code, title, subtitle
+    ("mna-odoo-apps", "mna_group_consolidation", "CONS",
+     "Group Financial Consolidation",
+     "Eliminations, FX translation and minority interest"),
+
     ("mna-odoo-apps", "mna_workforce_planning", "PLAN",
      "Workforce Shift Planning",
      "Rosters, working time rules, open shifts and labour cost"),
