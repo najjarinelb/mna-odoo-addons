@@ -144,6 +144,10 @@ def make_icon(path, code):
 
 MODULES = [
     # repo, module, code, title, subtitle
+    ("mna-odoo-apps", "mna_construction_boq", "BOQ",
+     "Construction Contracting",
+     "BOQ, rate analysis, measurement books and RA progress billing"),
+
     ("mna-odoo-apps", "mna_property_lease", "LEASE",
      "Property & Lease Management",
      "Units, rent schedules, escalation, deposits and a tenant portal"),
