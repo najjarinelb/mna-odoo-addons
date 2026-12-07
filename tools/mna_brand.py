@@ -144,6 +144,10 @@ def make_icon(path, code):
 
 MODULES = [
     # repo, module, code, title, subtitle
+    ("mna-odoo-apps", "mna_knowledge_base", "KB",
+     "Knowledge Base and Wiki",
+     "Revisions, review cycles, required reading and a help centre"),
+
     ("mna-odoo-apps", "mna_engineering_change", "ECO",
      "Engineering Change Control",
      "Sign-off, BoM revisions, cut-in rules and deviations"),
