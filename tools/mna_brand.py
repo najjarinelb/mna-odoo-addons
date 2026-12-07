@@ -152,6 +152,10 @@ MODULES = [
      "Fleet Operations",
      "Maintenance schedules, job costing, fuel and running cost"),
 
+    ("mna-odoo-apps", "mna_fixed_assets", "ASSETS",
+     "Fixed Assets",
+     "Depreciation, revaluation, disposal and the asset register"),
+
     ("mna-odoo-apps", "mna_appraisal", "APPR",
      "Appraisals",
      "Competencies, 360 feedback, goals and calibration"),
