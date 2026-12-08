@@ -27,7 +27,7 @@
                                   decoration-muted="not limited">
                                 <field name="employee_id"/>
                                 <field name="department_id" optional="show"/>
-                                <field name="holiday_status_id"/>
+                                <field name="work_entry_type_id"/>
                                 <field name="allocated_days" sum="Allocated"/>
                                 <field name="taken_days" sum="Taken"/>
                                 <field name="pending_days" sum="Awaiting approval"/>
@@ -45,13 +45,13 @@
                             <list string="Movements" create="false" delete="false"
                                   decoration-muted="kind == 'pending'">
                                 <field name="employee_id"/>
-                                <field name="holiday_status_id"/>
+                                <field name="work_entry_type_id"/>
                                 <field name="date"/>
                                 <field name="kind"/>
                                 <field name="name"/>
                                 <field name="days" sum="Days"/>
                                 <field name="hours" sum="Hours" optional="hide"/>
-                                <button name="action_open_record" type="object" icon="fa-external-link"
+                                <button name="action_open_record" type="object" icon="open_in_new"
                                         title="Open the record behind this movement"/>
                             </list>
                         </field>
@@ -74,13 +74,13 @@
             <list string="Time Off Movements" create="false" delete="false"
                   decoration-muted="kind == 'pending'">
                 <field name="employee_id"/>
-                <field name="holiday_status_id"/>
+                <field name="work_entry_type_id"/>
                 <field name="date"/>
                 <field name="kind"/>
                 <field name="name"/>
                 <field name="days" sum="Days"/>
                 <field name="hours" sum="Hours"/>
-                <button name="action_open_record" type="object" icon="fa-external-link"
+                <button name="action_open_record" type="object" icon="open_in_new"
                         title="Open the record behind this movement"/>
             </list>
         </field>
@@ -92,13 +92,13 @@
         <field name="arch" type="xml">
             <search string="Time Off Movements">
                 <field name="employee_id"/>
-                <field name="holiday_status_id"/>
+                <field name="work_entry_type_id"/>
                 <filter name="filter_allocation" string="Allocations" domain="[('kind', '=', 'allocation')]"/>
                 <filter name="filter_taken" string="Taken" domain="[('kind', '=', 'taken')]"/>
                 <filter name="filter_pending" string="Awaiting approval" domain="[('kind', '=', 'pending')]"/>
                 <group>
                     <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
-                    <filter name="group_type" string="Time Off Type" context="{'group_by': 'holiday_status_id'}"/>
+                    <filter name="group_type" string="Time Off Type" context="{'group_by': 'work_entry_type_id'}"/>
                 </group>
             </search>
         </field>

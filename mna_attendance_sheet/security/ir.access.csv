@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_mna_attendance_sheet,mna.attendance.sheet,mna.attendance.sheet,hr_attendance.group_hr_attendance_officer,crud,
+access_mna_attendance_sheet_line,mna.attendance.sheet.line,mna.attendance.sheet.line,hr_attendance.group_hr_attendance_officer,crud,
+access_mna_attendance_sheet_summary,mna.attendance.sheet.summary,mna.attendance.sheet.summary,hr_attendance.group_hr_attendance_officer,crud,

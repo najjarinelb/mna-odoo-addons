@@ -1,6 +1,6 @@
 {
     "name": "POS Sales Insight | POS Margin, Discount Cost & Peak Hours Report",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Sales/Point of Sale",
     "summary": "POS reporting with margin, discount cost and peak hours, which the standard report does not carry",
     "description": """
@@ -39,8 +39,8 @@ Free and open source, LGPL-3.
     "license": "LGPL-3",
     "depends": ["point_of_sale"],
     "data": [
-        "security/ir.model.access.csv",
         "views/mna_pos_insight_views.xml",
+        'security/ir.access.csv',
     ],
     "images": [
         "static/description/banner.png",

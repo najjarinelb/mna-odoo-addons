@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+access_mna_sequence_gap_wizard,mna.sequence.gap.wizard,mna.sequence.gap.wizard,account.group_account_invoice,crud,
+access_mna_sequence_gap,mna.sequence.gap,mna.sequence.gap,account.group_account_invoice,crud,

@@ -1,6 +1,6 @@
 {
     "name": "Sales Order Check | Under Cost, Over Discount & Not Invoiced Audit",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Sales/Sales",
     "summary": "The sales orders sold under cost, discounted past the limit, delivered and never invoiced",
     "description": """
@@ -63,8 +63,8 @@ Free and open source, LGPL-3.
     "license": "LGPL-3",
     "depends": ["sale_management"],
     "data": [
-        "security/ir.model.access.csv",
         "views/mna_sale_order_check_views.xml",
+        'security/ir.access.csv',
     ],
     "images": [
         "static/description/banner.png",

@@ -1,6 +1,6 @@
 {
     "name": "Monthly Attendance Sheet | Late, Early Leave & Absence Report",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Human Resources/Attendances",
     "summary": "Who came late, who left early, who did not come at all, day by day against the working schedule",
     "description": """
@@ -46,8 +46,8 @@ LGPL-3.
     "license": "LGPL-3",
     "depends": ["hr_attendance"],
     "data": [
-        "security/ir.model.access.csv",
         "views/mna_attendance_sheet_views.xml",
+        'security/ir.access.csv',
     ],
     "images": [
         "static/description/banner.png",

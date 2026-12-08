@@ -45,7 +45,7 @@
                                    decoration-info="kind == 'date_order'"/>
                             <field name="detail"/>
                             <button name="action_open_documents" type="object" string="Open"
-                                    icon="fa-external-link" invisible="not move_ids"/>
+                                    icon="open_in_new" invisible="not move_ids"/>
                             <field name="move_ids" column_invisible="1"/>
                         </list>
                     </field>

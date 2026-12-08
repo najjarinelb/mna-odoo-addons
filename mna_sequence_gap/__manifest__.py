@@ -1,6 +1,6 @@
 {
     "name": "Sequence Gap & Duplicate Report | Invoice Numbering Audit for VAT",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Accounting/Accounting",
     "summary": "Find missing and duplicated numbers in invoice and journal entry sequences, for audit and VAT compliance",
     "description": """
@@ -35,9 +35,9 @@ Read-only. It changes nothing, posts nothing, and renumbers nothing.
     "license": "LGPL-3",
     "depends": ["account"],
     "data": [
-        "security/ir.model.access.csv",
         "wizard/mna_sequence_gap_wizard_views.xml",
         "views/mna_sequence_gap_views.xml",
+        'security/ir.access.csv',
     ],
     "images": [
         "static/description/banner.png",

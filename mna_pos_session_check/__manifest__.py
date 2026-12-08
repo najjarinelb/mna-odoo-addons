@@ -1,6 +1,6 @@
 {
     "name": "POS Session Check | Cash Difference & Unposted Session Audit",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Sales/Point of Sale",
     "summary": "Find the Point of Sale sessions that closed short, stayed open, or never reached your accounts",
     "description": """
@@ -43,8 +43,8 @@ Free and open source, LGPL-3.
     "license": "LGPL-3",
     "depends": ["point_of_sale"],
     "data": [
-        "security/ir.model.access.csv",
         "views/mna_pos_check_views.xml",
+        'security/ir.access.csv',
     ],
     "images": [
         "static/description/banner.png",

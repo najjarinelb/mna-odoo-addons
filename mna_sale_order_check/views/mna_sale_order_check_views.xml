@@ -50,7 +50,7 @@
                             <field name="difference" optional="hide"/>
                             <field name="message"/>
                             <button name="action_open_order"
-                                    type="object" icon="fa-external-link"
+                                    type="object" icon="open_in_new"
                                     title="Open the sales order"/>
                         </list>
                     </field>

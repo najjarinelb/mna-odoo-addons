@@ -4,6 +4,23 @@ from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 from odoo.tools import float_compare, float_is_zero
 
+
+def _mna_uom_rounding(uom, default=0.01):
+    """A rounding precision for this unit, on Odoo 18, 19 and 20.
+
+    uom.uom.rounding was removed in Odoo 20, where a unit rounds through
+    its own round() and is_zero() helpers against the Product Unit decimal
+    precision instead of carrying a number of its own.
+    """
+    if uom and "rounding" in uom._fields:
+        return uom.rounding or default
+    if uom:
+        precision = uom.env["decimal.precision"].precision_get("Product Unit")
+        if precision is not None:
+            return 10 ** -precision
+    return default
+
+
 SEVERITIES = [
     ("high", "High"),
     ("medium", "Medium"),
@@ -68,7 +85,7 @@ class MnaMrpOrderCheck(models.TransientModel):
     @api.model
     def _rounding(self, product):
         uom = product.uom_id
-        return uom.rounding if uom and uom.rounding else 0.01
+        return _mna_uom_rounding(uom)
 
     # ------------------------------------------------------------------
     def action_run(self):
@@ -227,7 +244,8 @@ class MnaMrpOrderCheck(models.TransientModel):
                                "overstated and the cost of what you made "
                                "is understated.") % {
                          "qty": planned,
-                         "uom": move.product_uom.name or "",
+                         "uom": (move.uom_id if "uom_id" in move._fields
+                                 else move.product_uom).name or "",
                          "cancelled": _(" (the component movement was "
                                         "cancelled when the order closed)")
                          if move.state == "cancel" else ""})]

@@ -50,7 +50,7 @@
                             <field name="detail"/>
                             <field name="res_model" column_invisible="1"/>
                             <button name="action_open_records" type="object"
-                                    string="Open" icon="fa-external-link"
+                                    string="Open" icon="open_in_new"
                                     invisible="not res_model"/>
                         </list>
                     </field>

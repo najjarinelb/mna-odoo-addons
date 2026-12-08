@@ -36,7 +36,7 @@ class MnaLeaveBalance(models.TransientModel):
     department_id = fields.Many2one("hr.department", string="Department")
     employee_ids = fields.Many2many("hr.employee", string="Employees",
                                     help="Leave empty for every employee, filtered by department if one is set.")
-    holiday_status_ids = fields.Many2many("hr.leave.type", string="Time Off Types",
+    holiday_status_ids = fields.Many2many("hr.work.entry.type", string="Time Off Types",
                                           help="Leave empty for every type.")
     include_pending = fields.Boolean(
         string="Hold requests awaiting approval", default=True,
@@ -72,7 +72,7 @@ class MnaLeaveBalance(models.TransientModel):
             "|", ("date_to", "=", False), ("date_to", ">=", self.date_from),
         ]
         if self.holiday_status_ids:
-            domain.append(("holiday_status_id", "in", self.holiday_status_ids.ids))
+            domain.append(("work_entry_type_id", "in", self.holiday_status_ids.ids))
         return domain
 
     def _leave_domain(self, employees, states):
@@ -84,7 +84,7 @@ class MnaLeaveBalance(models.TransientModel):
             ("request_date_to", ">=", self.date_from),
         ]
         if self.holiday_status_ids:
-            domain.append(("holiday_status_id", "in", self.holiday_status_ids.ids))
+            domain.append(("work_entry_type_id", "in", self.holiday_status_ids.ids))
         return domain
 
     def action_compute(self):
@@ -103,13 +103,13 @@ class MnaLeaveBalance(models.TransientModel):
 
         allocations = self.env["hr.leave.allocation"].search(self._allocation_domain(employees))
         for allocation in allocations:
-            key = (allocation.employee_id.id, allocation.holiday_status_id.id)
+            key = (allocation.employee_id.id, allocation.work_entry_type_id.id)
             figures[key]["allocated_days"] += allocation.number_of_days
             figures[key]["allocated_hours"] += allocation.number_of_hours_display
             ledger.append({
                 "balance_id": self.id,
                 "employee_id": allocation.employee_id.id,
-                "holiday_status_id": allocation.holiday_status_id.id,
+                "work_entry_type_id": allocation.work_entry_type_id.id,
                 "date": allocation.date_from,
                 "kind": "allocation",
                 "name": allocation.display_name,
@@ -123,14 +123,14 @@ class MnaLeaveBalance(models.TransientModel):
         states = TAKEN_STATES + (PENDING_STATES if self.include_pending else ())
         leaves = self.env["hr.leave"].search(self._leave_domain(employees, states))
         for leave in leaves:
-            key = (leave.employee_id.id, leave.holiday_status_id.id)
+            key = (leave.employee_id.id, leave.work_entry_type_id.id)
             bucket = "taken" if leave.state in TAKEN_STATES else "pending"
             figures[key]["%s_days" % bucket] += leave.number_of_days
             figures[key]["%s_hours" % bucket] += leave.number_of_hours
             ledger.append({
                 "balance_id": self.id,
                 "employee_id": leave.employee_id.id,
-                "holiday_status_id": leave.holiday_status_id.id,
+                "work_entry_type_id": leave.work_entry_type_id.id,
                 "date": leave.request_date_from,
                 "kind": bucket,
                 "name": leave.private_name or leave.display_name,
@@ -143,7 +143,7 @@ class MnaLeaveBalance(models.TransientModel):
 
         lines = []
         employee_by_id = {employee.id: employee for employee in employees}
-        types = self.holiday_status_ids or self.env["hr.leave.type"].search([])
+        types = self.holiday_status_ids or self.env["hr.work.entry.type"].search([])
         for employee in employees:
             for leave_type in types:
                 key = (employee.id, leave_type.id)
@@ -166,7 +166,7 @@ class MnaLeaveBalance(models.TransientModel):
                     "balance_id": self.id,
                     "employee_id": employee.id,
                     "department_id": employee_by_id[employee.id].department_id.id,
-                    "holiday_status_id": leave_type.id,
+                    "work_entry_type_id": leave_type.id,
                     "allocated_days": float_round(allocated, precision_digits=2),
                     "taken_days": float_round(taken, precision_digits=2),
                     "pending_days": float_round(pending, precision_digits=2),
@@ -204,12 +204,12 @@ class MnaLeaveBalance(models.TransientModel):
 class MnaLeaveBalanceLine(models.TransientModel):
     _name = "mna.leave.balance.line"
     _description = "Time Off Balance Line"
-    _order = "employee_id, holiday_status_id"
+    _order = "employee_id, work_entry_type_id"
 
     balance_id = fields.Many2one("mna.leave.balance", required=True, ondelete="cascade", index=True)
     employee_id = fields.Many2one("hr.employee", string="Employee", readonly=True)
     department_id = fields.Many2one("hr.department", string="Department", readonly=True)
-    holiday_status_id = fields.Many2one("hr.leave.type", string="Time Off Type", readonly=True)
+    work_entry_type_id = fields.Many2one("hr.work.entry.type", string="Time Off Type", readonly=True)
     allocated_days = fields.Float(string="Allocated", readonly=True)
     taken_days = fields.Float(string="Taken", readonly=True)
     pending_days = fields.Float(string="Awaiting Approval", readonly=True)
@@ -225,11 +225,11 @@ class MnaLeaveBalanceLine(models.TransientModel):
 class MnaLeaveBalanceLedger(models.TransientModel):
     _name = "mna.leave.balance.ledger"
     _description = "Time Off Ledger Entry"
-    _order = "employee_id, holiday_status_id, date, id"
+    _order = "employee_id, work_entry_type_id, date, id"
 
     balance_id = fields.Many2one("mna.leave.balance", required=True, ondelete="cascade", index=True)
     employee_id = fields.Many2one("hr.employee", string="Employee", readonly=True)
-    holiday_status_id = fields.Many2one("hr.leave.type", string="Time Off Type", readonly=True)
+    work_entry_type_id = fields.Many2one("hr.work.entry.type", string="Time Off Type", readonly=True)
     date = fields.Date(readonly=True)
     kind = fields.Selection([
         ("allocation", "Allocated"),

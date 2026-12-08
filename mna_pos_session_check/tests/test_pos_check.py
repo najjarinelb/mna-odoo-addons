@@ -5,6 +5,29 @@ from odoo.tests import tagged
 from odoo.addons.point_of_sale.tests.common import TestPoSCommon
 
 
+def _mna_is_cash_method(method):
+    """Is this a cash payment method, on Odoo 18, 19 and 20?
+
+    pos.payment.method.is_cash_count was removed in Odoo 20, where the
+    method carries a type of cash, bank or pay_later instead.
+    """
+    if "is_cash_count" in method._fields:
+        return bool(method.is_cash_count)
+    return method.type == "cash"
+
+
+def _mna_closing_difference(session):
+    """The cash counted short or over at closing.
+
+    pos.session.cash_register_difference was renamed closing_difference in
+    Odoo 20.
+    """
+    field = ("closing_difference" if "closing_difference" in session._fields
+             else "cash_register_difference")
+    return session[field] or 0.0
+
+
+
 @tagged("post_install", "-at_install")
 class TestPosSessionCheck(TestPoSCommon):
     """The checks must be right in both directions.
@@ -42,7 +65,7 @@ class TestPosSessionCheck(TestPoSCommon):
         order = self.create_ui_order_data([(self.product, 2)])
         self.env["pos.order"].sync_from_ui([order])
 
-        cash_method = session.payment_method_ids.filtered("is_cash_count")[:1]
+        cash_method = session.payment_method_ids.filtered(_mna_is_cash_method)[:1]
         counted = sum(
             session.mapped("order_ids.payment_ids")
             .filtered(lambda p: p.payment_method_id == cash_method)
@@ -158,7 +181,7 @@ class TestPosSessionCheck(TestPoSCommon):
         })
         # The refund has to be paid out, or the session's own entry does
         # not balance and the close is refused, which is correct of Odoo.
-        cash_method = self.pos_session.payment_method_ids.filtered("is_cash_count")[:1]
+        cash_method = self.pos_session.payment_method_ids.filtered(_mna_is_cash_method)[:1]
         refund_order.add_payment({
             "amount": -3.0,
             "payment_method_id": cash_method.id,

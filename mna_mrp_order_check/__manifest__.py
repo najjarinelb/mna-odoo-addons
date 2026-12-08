@@ -1,6 +1,6 @@
 {
     "name": "Manufacturing Order Check | MO Audit for Zero Cost & Missing Consumption",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Manufacturing/Manufacturing",
     "summary": "The manufacturing orders that closed wrong, consumed nothing, or will cost you nothing",
     "description": """
@@ -48,8 +48,8 @@ Free and open source, LGPL-3.
     "license": "LGPL-3",
     "depends": ["mrp"],
     "data": [
-        "security/ir.model.access.csv",
         "views/mna_mrp_order_check_views.xml",
+        'security/ir.access.csv',
     ],
     "images": [
         "static/description/banner.png",

@@ -1,6 +1,6 @@
 {
     "name": "Time Off Balance & Ledger | Leave Balance Report per Employee & Type",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Human Resources/Time Off",
     "summary": "Allocated, taken, awaiting approval and remaining, per employee and per type, with every movement behind the figure",
     "description": """
@@ -44,8 +44,8 @@ LGPL-3.
     "license": "LGPL-3",
     "depends": ["hr_holidays"],
     "data": [
-        "security/ir.model.access.csv",
         "views/mna_leave_balance_views.xml",
+        'security/ir.access.csv',
     ],
     "images": [
         "static/description/banner.png",

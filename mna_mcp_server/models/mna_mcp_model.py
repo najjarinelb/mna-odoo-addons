@@ -20,9 +20,10 @@ class MnaMcpModel(models.Model):
     allow_write = fields.Boolean(string="Allow Update", default=False)
     active = fields.Boolean(default=True)
 
-    _sql_constraints = [
-        ("model_uniq", "unique(model_id)", "This model is already exposed to MCP."),
-    ]
+    _model_uniq = models.Constraint(
+        'unique(model_id)',
+        "This model is already exposed to MCP.",
+    )
 
     @api.model
     def _get_rule(self, model_name):

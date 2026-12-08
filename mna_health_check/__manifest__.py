@@ -1,6 +1,6 @@
 {
     "name": "Odoo Health Check | Failed Cron Jobs, Stuck Emails & Database Size Monitor",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Productivity/Tools",
     "summary": "One screen for the things that quietly break: failed scheduled actions, stuck emails, database size and growth",
     "description": """
@@ -35,8 +35,8 @@ stays inside your database.
     "license": "LGPL-3",
     "depends": ["base", "mail"],
     "data": [
-        "security/ir.model.access.csv",
         "views/mna_health_check_views.xml",
+        'security/ir.access.csv',
     ],
     "images": [
         "static/description/banner.png",

@@ -4,6 +4,29 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 from odoo.tools import float_compare, float_is_zero
 
+
+def _mna_is_cash_method(method):
+    """Is this a cash payment method, on Odoo 18, 19 and 20?
+
+    pos.payment.method.is_cash_count was removed in Odoo 20, where the
+    method carries a type of cash, bank or pay_later instead.
+    """
+    if "is_cash_count" in method._fields:
+        return bool(method.is_cash_count)
+    return method.type == "cash"
+
+
+def _mna_closing_difference(session):
+    """The cash counted short or over at closing.
+
+    pos.session.cash_register_difference was renamed closing_difference in
+    Odoo 20.
+    """
+    field = ("closing_difference" if "closing_difference" in session._fields
+             else "cash_register_difference")
+    return session[field] or 0.0
+
+
 _logger = logging.getLogger(__name__)
 
 OK, WARN, PROBLEM = "ok", "warning", "problem"
@@ -184,7 +207,7 @@ class MnaPosCheck(models.Model):
         rounding = self.currency_id.rounding
         flagged = sessions.filtered(
             lambda s: float_compare(
-                abs(s.cash_register_difference), threshold, precision_rounding=rounding
+                abs(_mna_closing_difference(s)), threshold, precision_rounding=rounding
             ) > 0
         )
         if not flagged:
@@ -194,7 +217,7 @@ class MnaPosCheck(models.Model):
                          self.currency_id.format(threshold)),
                 sequence=20,
             )
-        worst = max(flagged, key=lambda s: abs(s.cash_register_difference))
+        worst = max(flagged, key=lambda s: abs(_mna_closing_difference(s)))
         status = PROBLEM if len(flagged) > len(sessions) * 0.2 else WARN
         return self._line(
             _("Cash closing differences"), status, len(flagged),
@@ -202,7 +225,7 @@ class MnaPosCheck(models.Model):
               "The largest was %(worst)s on %(name)s.",
               count=len(flagged), total=len(sessions),
               threshold=self.currency_id.format(threshold),
-              worst=self.currency_id.format(worst.cash_register_difference),
+              worst=self.currency_id.format(_mna_closing_difference(worst)),
               name=worst.name),
             flagged, sequence=20,
         )
@@ -218,11 +241,11 @@ class MnaPosCheck(models.Model):
         threshold = self.difference_threshold or DEFAULT_DIFFERENCE
         by_user = {}
         for session in sessions:
-            if abs(session.cash_register_difference) <= threshold:
+            if abs(_mna_closing_difference(session)) <= threshold:
                 continue
             entry = by_user.setdefault(session.user_id, {"count": 0, "total": 0.0})
             entry["count"] += 1
-            entry["total"] += session.cash_register_difference
+            entry["total"] += _mna_closing_difference(session)
         repeat = {u: v for u, v in by_user.items() if v["count"] >= 3}
         if not repeat:
             return self._line(

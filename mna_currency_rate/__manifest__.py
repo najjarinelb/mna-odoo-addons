@@ -1,6 +1,6 @@
 {
     "name": "Currency Rate Auto Update | Daily ECB Exchange Rates for Odoo Community",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "summary": "Daily exchange rates from the ECB and other free providers, "
                "for Odoo Community",
     "description": """
@@ -52,10 +52,10 @@ written against that company's own currency.
     "category": "Accounting/Accounting",
     "depends": ["base", "account"],
     "data": [
-        "security/ir.model.access.csv",
         "data/ir_cron.xml",
         "views/currency_rate_log_views.xml",
         "views/res_config_settings_views.xml",
+        'security/ir.access.csv',
     ],
     "images": [
         "static/description/banner.png",

@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+access_mna_sale_order_check,mna.sale.order.check,mna.sale.order.check,sales_team.group_sale_salesman,crud,
+access_mna_sale_order_check_line,mna.sale.order.check.line,mna.sale.order.check.line,sales_team.group_sale_salesman,crud,

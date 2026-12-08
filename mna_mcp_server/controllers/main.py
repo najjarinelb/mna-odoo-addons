@@ -5,6 +5,19 @@ from odoo import fields, http, release
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.http import request
 
+
+def _mna_get_param(env, key, default=""):
+    """Read a system parameter on Odoo 18, 19 and 20.
+
+    Odoo 20 replaced ir.config_parameter.get_param with typed accessors.
+    Everything stored here is a string, so get_str is the exact equivalent.
+    """
+    params = env["ir.config_parameter"].sudo()
+    if hasattr(params, "get_param"):
+        return params.get_param(key, default)
+    return params.get_str(key, default)
+
+
 _logger = logging.getLogger(__name__)
 
 SUPPORTED_PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"]
@@ -164,8 +177,7 @@ class McpController(http.Controller):
         if not request.db:
             return self._json({"error": "no_database"}, status=404)
 
-        params = request.env["ir.config_parameter"].sudo()
-        if params.get_param("mna_mcp.enabled", "True") != "True":
+        if _mna_get_param(request.env, "mna_mcp.enabled", "True") != "True":
             return self._json({"error": "disabled"}, status=404)
 
         auth = request.httprequest.headers.get("Authorization", "")

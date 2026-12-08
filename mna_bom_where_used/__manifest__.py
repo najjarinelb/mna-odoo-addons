@@ -1,6 +1,6 @@
 {
     "name": "BoM Where Used Multi-Level | Component Usage & Reverse BoM Report",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Manufacturing/Manufacturing",
     "summary": "Every bill of materials that consumes a component, direct and at any depth",
     "description": """
@@ -50,8 +50,8 @@ Free and open source, LGPL-3.
     "license": "LGPL-3",
     "depends": ["mrp"],
     "data": [
-        "security/ir.model.access.csv",
         "views/mna_bom_where_used_views.xml",
+        'security/ir.access.csv',
     ],
     "images": [
         "static/description/banner.png",

@@ -55,7 +55,7 @@
                             <field name="lost_count" sum="Lost"/>
                             <field name="win_rate" optional="show"/>
                             <button name="action_open_quotations"
-                                    type="object" icon="fa-external-link"
+                                    type="object" icon="open_in_new"
                                     title="Open these quotations"/>
                         </list>
                     </field>

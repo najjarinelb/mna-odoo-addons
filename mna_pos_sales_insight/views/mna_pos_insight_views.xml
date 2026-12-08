@@ -62,7 +62,7 @@
                         help="Lines with no cost recorded, whose margin is the full revenue."/>
                 <separator/>
                 <filter name="this_month" string="This Month"
-                        domain="[('date', '&gt;=', context_today().strftime('%Y-%m-01'))]"/>
+                        domain="[('date', '&gt;=', '=1d')]"/>
                 <group>
                     <filter name="by_cashier" string="Cashier" domain="[]"
                             context="{'group_by': 'user_id'}"/>

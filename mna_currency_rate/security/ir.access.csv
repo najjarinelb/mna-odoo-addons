@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+access_mna_currency_rate_log_user,mna.currency.rate.log user,mna.currency.rate.log,account.group_account_readonly,r,
+access_mna_currency_rate_log_manager,mna.currency.rate.log manager,mna.currency.rate.log,account.group_account_manager,crud,

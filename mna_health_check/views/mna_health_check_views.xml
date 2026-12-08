@@ -44,7 +44,7 @@
                             <field name="count" string="Records"/>
                             <field name="detail"/>
                             <button name="action_open_records" type="object" string="Open"
-                                    icon="fa-external-link" invisible="not res_model"/>
+                                    icon="open_in_new" invisible="not res_model"/>
                             <field name="res_model" column_invisible="1"/>
                         </list>
                     </field>

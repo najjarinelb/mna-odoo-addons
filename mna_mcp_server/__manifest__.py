@@ -1,6 +1,6 @@
 {
     "name": "MCP Server for Odoo | Connect Claude & ChatGPT to Odoo",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Productivity/Tools",
     "summary": "Connect Claude, ChatGPT and any MCP client to Odoo 19 Community or Enterprise over a native /mcp endpoint",
     "description": """
@@ -35,13 +35,13 @@ API key, so a salesperson's key cannot read accounting.
     "license": "LGPL-3",
     "depends": ["base", "web"],
     "data": [
-        "security/ir.model.access.csv",
         "data/mna_mcp_data.xml",
         "wizard/mna_mcp_key_wizard_views.xml",
         "views/mna_mcp_model_views.xml",
         "views/mna_mcp_key_views.xml",
         "views/mna_mcp_log_views.xml",
         "views/mna_mcp_menus.xml",
+        'security/ir.access.csv',
     ],
     "images": [
         'static/description/banner.png',

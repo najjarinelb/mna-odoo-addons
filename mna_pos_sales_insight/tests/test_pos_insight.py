@@ -4,6 +4,29 @@ from odoo.tests import tagged
 from odoo.addons.point_of_sale.tests.common import TestPoSCommon
 
 
+def _mna_is_cash_method(method):
+    """Is this a cash payment method, on Odoo 18, 19 and 20?
+
+    pos.payment.method.is_cash_count was removed in Odoo 20, where the
+    method carries a type of cash, bank or pay_later instead.
+    """
+    if "is_cash_count" in method._fields:
+        return bool(method.is_cash_count)
+    return method.type == "cash"
+
+
+def _mna_closing_difference(session):
+    """The cash counted short or over at closing.
+
+    pos.session.cash_register_difference was renamed closing_difference in
+    Odoo 20.
+    """
+    field = ("closing_difference" if "closing_difference" in session._fields
+             else "cash_register_difference")
+    return session[field] or 0.0
+
+
+
 @tagged("post_install", "-at_install")
 class TestPosInsight(TestPoSCommon):
     """The view has to agree with the orders it is built from."""
@@ -23,7 +46,7 @@ class TestPosInsight(TestPoSCommon):
         order = self.create_ui_order_data([(self.product, qty, discount)]
                                           if discount else [(self.product, qty)])
         self.env["pos.order"].sync_from_ui([order])
-        cash = session.payment_method_ids.filtered("is_cash_count")[:1]
+        cash = session.payment_method_ids.filtered(_mna_is_cash_method)[:1]
         counted = sum(session.mapped("order_ids.payment_ids")
                       .filtered(lambda p: p.payment_method_id == cash).mapped("amount"))
         session.post_closing_cash_details(counted)
@@ -59,7 +82,7 @@ class TestPosInsight(TestPoSCommon):
         self.env["pos.order"].sync_from_ui(
             [self.create_ui_order_data([(free, 1)])]
         )
-        cash = session.payment_method_ids.filtered("is_cash_count")[:1]
+        cash = session.payment_method_ids.filtered(_mna_is_cash_method)[:1]
         counted = sum(session.mapped("order_ids.payment_ids")
                       .filtered(lambda p: p.payment_method_id == cash).mapped("amount"))
         session.post_closing_cash_details(counted)
@@ -107,7 +130,7 @@ class TestPosInsight(TestPoSCommon):
                 "total_cost": 8.0,
             })],
         })
-        cash = session.payment_method_ids.filtered("is_cash_count")[:1]
+        cash = session.payment_method_ids.filtered(_mna_is_cash_method)[:1]
         order.add_payment({"amount": 18.0, "payment_method_id": cash.id,
                            "pos_order_id": order.id})
         order.action_pos_order_paid()

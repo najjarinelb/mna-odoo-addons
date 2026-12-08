@@ -46,7 +46,7 @@
                             <field name="difference" optional="show"/>
                             <field name="message"/>
                             <button name="action_open_production"
-                                    type="object" icon="fa-external-link"
+                                    type="object" icon="open_in_new"
                                     title="Open the manufacturing order"/>
                         </list>
                     </field>
