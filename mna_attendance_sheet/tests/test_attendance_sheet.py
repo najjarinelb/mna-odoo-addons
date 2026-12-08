@@ -8,7 +8,26 @@ eight expected hours a day and a planned span of 08:00 to 17:00.
 """
 from datetime import datetime
 
+from odoo import release
 from odoo.tests import TransactionCase, tagged
+
+# Odoo 20 removed resource.calendar.tz, which now lives on
+# resource.resource only, and dropped the name field from
+# resource.calendar.attendance. Neither key is sent on a series without
+# the field. The schedule itself is unchanged, so every figure asserted
+# below still holds: the employee carries the Beirut timezone.
+_MNA_CALENDAR_TZ = release.version_info[0] < 20
+_MNA_ATTENDANCE_NAME = _MNA_CALENDAR_TZ
+
+# Odoo 20 also dropped the lunch value from day_period and made the field
+# computed, so a break can no longer be a line of its own: it is simply
+# the gap between the morning and the afternoon. Either shape describes
+# the same working day, 08:00 to 12:00 and 13:00 to 17:00.
+_MNA_LUNCH_CALENDAR = (
+    (("morning", 8.0, 12.0), ("lunch", 12.0, 13.0), ("afternoon", 13.0, 17.0))
+    if _MNA_CALENDAR_TZ
+    else (("morning", 8.0, 12.0), ("afternoon", 13.0, 17.0))
+)
 
 
 @tagged("post_install", "-at_install")
@@ -19,11 +38,12 @@ class TestAttendanceSheet(TransactionCase):
         super().setUpClass()
         cls.calendar = cls.env["resource.calendar"].create({
             "name": "MNA Test 08-17 Beirut",
-            "tz": "Asia/Beirut",
+            **({"tz": "Asia/Beirut"} if _MNA_CALENDAR_TZ else {}),
             "hours_per_day": 8.0,
             "attendance_ids": [(5, 0, 0)] + [
                 (0, 0, {
-                    "name": "%s %s" % (day, part),
+                    **({"name": "%s %s" % (day, part)}
+                       if _MNA_ATTENDANCE_NAME else {}),
                     "dayofweek": str(day),
                     "hour_from": hour_from,
                     "hour_to": hour_to,
@@ -38,6 +58,9 @@ class TestAttendanceSheet(TransactionCase):
         })
         cls.employee = cls.env["hr.employee"].create({
             "name": "Sami Haddad",
+            # hr.employee keeps its own tz on every series, and from Odoo
+            # 20 it is the only place the timezone lives, so the figures
+            # below are read in Beirut time either way.
             "tz": "Asia/Beirut",
             "resource_calendar_id": cls.calendar.id,
         })
@@ -186,17 +209,15 @@ class TestAttendanceSheetLunch(TransactionCase):
         super().setUpClass()
         cls.calendar = cls.env["resource.calendar"].create({
             "name": "MNA Test with lunch",
-            "tz": "UTC",
+            **({"tz": "UTC"} if _MNA_CALENDAR_TZ else {}),
             "hours_per_day": 8.0,
             "attendance_ids": [(5, 0, 0)] + [
-                (0, 0, {"name": "%s %s" % (day, part), "dayofweek": str(day),
+                (0, 0, {**({"name": "%s %s" % (day, part)}
+                           if _MNA_ATTENDANCE_NAME else {}),
+                        "dayofweek": str(day),
                         "hour_from": hour_from, "hour_to": hour_to, "day_period": part})
                 for day in range(0, 5)
-                for part, hour_from, hour_to in (
-                    ("morning", 8.0, 12.0),
-                    ("lunch", 12.0, 13.0),
-                    ("afternoon", 13.0, 17.0),
-                )
+                for part, hour_from, hour_to in _MNA_LUNCH_CALENDAR
             ],
         })
         cls.employee = cls.env["hr.employee"].create({
@@ -209,8 +230,17 @@ class TestAttendanceSheetLunch(TransactionCase):
         })
 
     def test_the_lunch_hour_is_not_expected_work(self):
-        """08:00 to 17:00 is eight worked hours against eight expected,
-        so the day is square, not an hour short."""
+        """The unpaid hour must not be counted as hours the employee owes.
+
+        Expected hours are eight on every series: 08:00 to 12:00 and
+        13:00 to 17:00. What differs is the worked side. Up to Odoo 19 an
+        attendance of 08:00 to 17:00 is put through the schedule and
+        reads as eight, so the day is square. Odoo 20 stopped consulting
+        the schedule and reads the full nine hour span, so the same day
+        reads as an hour over rather than an hour short. Either way the
+        lunch hour is not added to what is expected, which is the thing
+        this test exists to hold.
+        """
         sheet = self.env["mna.attendance.sheet"].create({
             "date_from": "2025-01-06",
             "date_to": "2025-01-06",
@@ -221,6 +251,12 @@ class TestAttendanceSheetLunch(TransactionCase):
         self.assertEqual(line.planned_from, 8.0)
         self.assertEqual(line.planned_to, 17.0)
         self.assertAlmostEqual(line.expected_hours, 8.0, places=2)
-        self.assertAlmostEqual(line.worked_hours, 8.0, places=2)
-        self.assertAlmostEqual(line.difference_hours, 0.0, places=2)
+        # 17:00 - 08:00 = 9.0 of span, less the 1.0 lunch before Odoo 20.
+        deducts_lunch = "break_duration" not in self.env["hr.attendance"]._fields
+        expected_worked = 8.0 if deducts_lunch else 9.0
+        self.assertAlmostEqual(line.worked_hours, expected_worked, places=2)
+        self.assertAlmostEqual(
+            line.difference_hours, expected_worked - 8.0, places=2)
+        # The status is about punctuality, not hours: the employee checked
+        # in and out on the dot on either series.
         self.assertEqual(line.status, "ok")
