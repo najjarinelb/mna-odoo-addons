@@ -14,6 +14,18 @@ def _mna_is_cash_method(method):
         return bool(method.is_cash_count)
     return method.type == "cash"
 
+def _mna_close_with_counted(session, cash_method, counted):
+    """Close a POS session declaring a counted cash figure, on any series.
+
+    Up to Odoo 19 the figure is posted first with
+    pos.session.post_closing_cash_details and the session is then closed.
+    Odoo 20 removed that method: the counted cash is handed straight to
+    close_session_from_ui, as a mapping of payment method to amount.
+    """
+    if hasattr(session, "post_closing_cash_details"):
+        session.post_closing_cash_details(counted)
+        return session.close_session_from_ui()
+    return session.close_session_from_ui({cash_method.id: counted})
 
 def _mna_closing_difference(session):
     """The cash counted short or over at closing.
@@ -49,8 +61,7 @@ class TestPosInsight(TestPoSCommon):
         cash = session.payment_method_ids.filtered(_mna_is_cash_method)[:1]
         counted = sum(session.mapped("order_ids.payment_ids")
                       .filtered(lambda p: p.payment_method_id == cash).mapped("amount"))
-        session.post_closing_cash_details(counted)
-        session.close_session_from_ui()
+        _mna_close_with_counted(session, cash, counted)
         return session
 
     def _rows(self):
@@ -85,8 +96,7 @@ class TestPosInsight(TestPoSCommon):
         cash = session.payment_method_ids.filtered(_mna_is_cash_method)[:1]
         counted = sum(session.mapped("order_ids.payment_ids")
                       .filtered(lambda p: p.payment_method_id == cash).mapped("amount"))
-        session.post_closing_cash_details(counted)
-        session.close_session_from_ui()
+        _mna_close_with_counted(session, cash, counted)
 
         row = self.insight.search([("product_id", "=", free.id)])
         self.assertEqual(len(row), 1)
@@ -134,8 +144,7 @@ class TestPosInsight(TestPoSCommon):
         order.add_payment({"amount": 18.0, "payment_method_id": cash.id,
                            "pos_order_id": order.id})
         order.action_pos_order_paid()
-        session.post_closing_cash_details(18.0)
-        session.close_session_from_ui()
+        _mna_close_with_counted(session, cash, 18.0)
 
         row = self._rows()[0]
         self.assertAlmostEqual(row.discount_percent, 10.0)

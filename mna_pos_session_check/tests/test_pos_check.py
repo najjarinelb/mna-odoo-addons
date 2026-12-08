@@ -15,16 +15,40 @@ def _mna_is_cash_method(method):
         return bool(method.is_cash_count)
     return method.type == "cash"
 
+def _mna_close_with_counted(session, cash_method, counted):
+    """Close a POS session declaring a counted cash figure, on any series.
+
+    Up to Odoo 19 the figure is posted first with
+    pos.session.post_closing_cash_details and the session is then closed.
+    Odoo 20 removed that method: the counted cash is handed straight to
+    close_session_from_ui, as a mapping of payment method to amount.
+    """
+    if hasattr(session, "post_closing_cash_details"):
+        session.post_closing_cash_details(counted)
+        return session.close_session_from_ui()
+    return session.close_session_from_ui({cash_method.id: counted})
 
 def _mna_closing_difference(session):
-    """The cash counted short or over at closing.
+    """The cash counted short or over at closing: counted less expected.
 
-    pos.session.cash_register_difference was renamed closing_difference in
-    Odoo 20.
+    Odoo 19 published this as cash_register_difference. Odoo 20 has a
+    field called closing_difference, but it holds the counted cash less
+    the opening float, which on a trading day is largely the takings
+    rather than a discrepancy, so it is not the same figure and is not
+    used here. Expected is balance_end on the session's cash statement.
     """
-    field = ("closing_difference" if "closing_difference" in session._fields
-             else "cash_register_difference")
-    return session[field] or 0.0
+    if "cash_register_difference" in session._fields:
+        return session.cash_register_difference or 0.0
+    statement = session.sudo().bank_statement_id
+    journal = statement.journal_id
+    difference_accounts = journal.profit_account_id | journal.loss_account_id
+    if not statement or not difference_accounts:
+        return 0.0
+    return sum(
+        line.amount
+        for line in statement.line_ids
+        if line.move_id.line_ids.account_id & difference_accounts
+    )
 
 
 
@@ -71,8 +95,7 @@ class TestPosSessionCheck(TestPoSCommon):
             .filtered(lambda p: p.payment_method_id == cash_method)
             .mapped("amount")
         )
-        session.post_closing_cash_details(counted + difference)
-        session.close_session_from_ui()
+        _mna_close_with_counted(session, cash_method, counted + difference)
         return session
 
     # ------------------------------------------------------------------
@@ -149,9 +172,12 @@ class TestPosSessionCheck(TestPoSCommon):
 
     def test_09_draft_session_entry_is_a_problem(self):
         session = self._closed_session()
-        if not session.move_id:
+        # Odoo 20 replaced pos.session.move_id with move_ids, so a
+        # session can carry more than one entry.
+        moves = session.move_id if "move_id" in session._fields else session.move_ids
+        if not moves:
             self.skipTest("this session posted no journal entry")
-        session.move_id.button_draft()
+        moves.button_draft()
         check = self._check()
         self.assertEqual(self._result(check, "not posted").status, "problem")
 
@@ -188,8 +214,7 @@ class TestPosSessionCheck(TestPoSCommon):
             "pos_order_id": refund_order.id,
         })
         refund_order.action_pos_order_paid()
-        self.pos_session.post_closing_cash_details(-3.0)
-        self.pos_session.close_session_from_ui()
+        _mna_close_with_counted(self.pos_session, cash_method, -3.0)
         check = self._check()
         flagged = self._result(check, "Negative lines")
         self.assertEqual(flagged.status, "ok", "a linked refund is not a hand typed negative")

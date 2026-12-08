@@ -16,15 +16,85 @@ def _mna_is_cash_method(method):
     return method.type == "cash"
 
 
+def _mna_expected_cash(session):
+    """The cash the till should hold at closing, by Odoo's own reckoning.
+
+    Up to Odoo 19 this is pos.session.cash_register_balance_end. Odoo 20
+    removed that field: the figure is balance_end on the session's own
+    account.bank.statement, which is the opening float plus every
+    statement line.
+    """
+    if "cash_register_balance_end" in session._fields:
+        return session.cash_register_balance_end or 0.0
+    # On Odoo 20 the closing correction is posted to the till, so
+    # balance_end after closing already equals what was counted. Taking
+    # the correction back out leaves what the drawer should have held.
+    statement = session.sudo().bank_statement_id
+    return (statement.balance_end or 0.0) - _mna_closing_difference(session)
+
+
+def _mna_counted_cash(session):
+    """The cash a person actually counted into the drawer at closing.
+
+    cash_register_balance_end_real up to Odoo 19, closing_balance from
+    Odoo 20, which is the same figure under a new name.
+    """
+    field = ("closing_balance" if "closing_balance" in session._fields
+             else "cash_register_balance_end_real")
+    return session[field] or 0.0
+
+
+def _mna_opening_cash(session):
+    """The opening float. cash_register_balance_start became
+    opening_balance in Odoo 20."""
+    field = ("opening_balance" if "opening_balance" in session._fields
+             else "cash_register_balance_start")
+    return session[field] or 0.0
+
+
+def _mna_session_moves(session):
+    """The journal entries a closed session posted, on any series.
+
+    Up to Odoo 19 a session carries a single move_id. Odoo 20 split that
+    into sale_move_ids and refund_move_ids, with move_ids computed over
+    the lot, so a session can now have more than one entry and the check
+    has to look at all of them.
+    """
+    if "move_id" in session._fields:
+        return session.move_id
+    return session.move_ids
+
+
 def _mna_closing_difference(session):
     """The cash counted short or over at closing.
 
-    pos.session.cash_register_difference was renamed closing_difference in
-    Odoo 20.
+    Odoo 19 published this directly as cash_register_difference. Odoo 20
+    has a field called closing_difference, but it is NOT the same figure:
+    it holds the counted cash less the opening float, which on a trading
+    day is mostly the day's takings. Reading it as the over or short
+    would report a till that balanced perfectly as hundreds over.
+
+    Nor is the figure a leftover gap on Odoo 20. Closing posts the
+    discrepancy to the till as a cash correction line, so afterwards the
+    computed balance equals the counted balance and the plain subtraction
+    comes out at zero however short the drawer was. The correction line
+    is the discrepancy, and it is picked out by where its counterpart
+    lands: a correction goes to the journal's profit or loss account,
+    while the takings line goes to the POS receivable. That test holds
+    whatever language the line is labelled in.
     """
-    field = ("closing_difference" if "closing_difference" in session._fields
-             else "cash_register_difference")
-    return session[field] or 0.0
+    if "cash_register_difference" in session._fields:
+        return session.cash_register_difference or 0.0
+    statement = session.sudo().bank_statement_id
+    journal = statement.journal_id
+    difference_accounts = journal.profit_account_id | journal.loss_account_id
+    if not statement or not difference_accounts:
+        return 0.0
+    return sum(
+        line.amount
+        for line in statement.line_ids
+        if line.move_id.line_ids.account_id & difference_accounts
+    )
 
 
 _logger = logging.getLogger(__name__)
@@ -157,7 +227,11 @@ class MnaPosCheck(models.Model):
 
     def _compute_totals(self):
         sessions = self._sessions()
-        differences = sessions.mapped("cash_register_difference")
+        # Taken one session at a time rather than with mapped(): the
+        # figure is a plain field up to Odoo 19 but has to be worked out
+        # from the cash statement on Odoo 20, where the field of that
+        # name means something else entirely.
+        differences = [_mna_closing_difference(s) for s in sessions]
         self.session_count = len(sessions)
         self.total_difference = sum(differences)
         self.absolute_difference = sum(abs(d) for d in differences)
@@ -291,13 +365,24 @@ class MnaPosCheck(models.Model):
 
     def _check_uninvoiced_to_invoice(self):
         """Orders a customer asked to be invoiced, that never were."""
-        orders = self.env["pos.order"].search([
+        # Having an account_move is not the same as having an invoice.
+        # From Odoo 20 closing a session links its own sales entry back to
+        # every order it covers, and that entry is itself typed
+        # out_invoice, so neither an emptiness test nor a move_type test
+        # tells the two apart: both report every order as invoiced and
+        # the check quietly stops finding anything. An order that really
+        # was invoiced carries a move of its own, so the test is whether
+        # the order's move is anything other than its session's.
+        candidates = self.env["pos.order"].search([
             ("company_id", "=", self.company_id.id),
             ("session_id", "in", self._sessions().ids),
             ("to_invoice", "=", True),
-            ("account_move", "=", False),
             ("state", "!=", "cancel"),
         ])
+        orders = candidates.filtered(
+            lambda o: not o.account_move
+            or o.account_move in _mna_session_moves(o.session_id)
+        )
         if not orders:
             return self._line(
                 _("Invoices never issued"), OK,
@@ -314,7 +399,9 @@ class MnaPosCheck(models.Model):
 
     def _check_unposted_sessions(self):
         sessions = self._sessions().filtered(
-            lambda s: s.move_id and s.move_id.state == "draft"
+            lambda s: any(
+                move.state == "draft" for move in _mna_session_moves(s)
+            )
         )
         if not sessions:
             return self._line(
