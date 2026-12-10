@@ -16,6 +16,18 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_round
 
+
+def _allocation_hours(allocation):
+    """The allocation duration in hours, on Odoo 18, 19 and 20.
+
+    hr.leave.allocation.number_of_hours_display was renamed
+    number_of_hours in Odoo 20.
+    """
+    field = ("number_of_hours" if "number_of_hours" in allocation._fields
+             else "number_of_hours_display")
+    return allocation[field] or 0.0
+
+
 def _requires_allocation(leave_type):
     """18 declares this as a selection of yes and no, 19 as a boolean.
     Asking the value rather than the version keeps one source for both."""
@@ -105,7 +117,7 @@ class MnaLeaveBalance(models.TransientModel):
         for allocation in allocations:
             key = (allocation.employee_id.id, allocation.holiday_status_id.id)
             figures[key]["allocated_days"] += allocation.number_of_days
-            figures[key]["allocated_hours"] += allocation.number_of_hours_display
+            figures[key]["allocated_hours"] += _allocation_hours(allocation)
             ledger.append({
                 "balance_id": self.id,
                 "employee_id": allocation.employee_id.id,
@@ -114,7 +126,7 @@ class MnaLeaveBalance(models.TransientModel):
                 "kind": "allocation",
                 "name": allocation.display_name,
                 "days": allocation.number_of_days,
-                "hours": allocation.number_of_hours_display,
+                "hours": _allocation_hours(allocation),
                 "state": allocation.state,
                 "res_model": "hr.leave.allocation",
                 "res_id": allocation.id,
