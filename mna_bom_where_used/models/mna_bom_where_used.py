@@ -5,6 +5,16 @@ from odoo.exceptions import UserError
 from odoo.tools import float_is_zero
 
 
+def _bom_uom(record):
+    """The unit of a mrp.bom or mrp.bom.line, on Odoo 18, 19 and 20.
+
+    mrp.bom.product_uom_id and mrp.bom.line.product_uom_id were both
+    renamed to uom_id in Odoo 20.
+    """
+    return record.uom_id if "uom_id" in record._fields else record.product_uom_id
+
+
+
 class MnaBomWhereUsed(models.TransientModel):
     _name = "mna.bom.where.used"
     _description = "BoM Where Used"
@@ -58,8 +68,9 @@ class MnaBomWhereUsed(models.TransientModel):
         to be converted before it is multiplied up the path, or the
         roll-up is out by a factor of a thousand.
         """
-        if line.product_uom_id and line.product_uom_id != line.product_id.uom_id:
-            return line.product_uom_id._compute_quantity(
+        line_uom = _bom_uom(line)
+        if line_uom and line_uom != line.product_id.uom_id:
+            return line_uom._compute_quantity(
                 line.product_qty, line.product_id.uom_id, round=False)
         return line.product_qty
 
@@ -68,8 +79,9 @@ class MnaBomWhereUsed(models.TransientModel):
         """The BoM output quantity in the produced product's own unit."""
         product = bom.product_id or bom.product_tmpl_id
         target_uom = product.uom_id
-        if bom.product_uom_id and target_uom and bom.product_uom_id != target_uom:
-            return bom.product_uom_id._compute_quantity(
+        bom_uom = _bom_uom(bom)
+        if bom_uom and target_uom and bom_uom != target_uom:
+            return bom_uom._compute_quantity(
                 bom.product_qty, target_uom, round=False)
         return bom.product_qty
 
