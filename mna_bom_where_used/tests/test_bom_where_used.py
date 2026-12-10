@@ -2,6 +2,15 @@
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+# mrp.bom.product_uom_id, mrp.bom.line.product_uom_id and
+# mrp.production.product_uom_id all became uom_id in Odoo 20. The fixtures
+# below name the field, and the column, that the running series uses.
+from odoo import release as _release
+
+_BOM_UOM = "uom_id" if _release.version_info[0] >= 20 else "product_uom_id"
+
+
+
 
 @tagged("post_install", "-at_install")
 class TestBomWhereUsed(TransactionCase):
@@ -32,22 +41,22 @@ class TestBomWhereUsed(TransactionCase):
             "product_tmpl_id": cls.subassy.product_tmpl_id.id,
             "product_id": cls.subassy.id,
             "product_qty": 1.0,
-            "product_uom_id": cls.unit.id,
+            _BOM_UOM: cls.unit.id,
             "type": "normal",
             "bom_line_ids": [(0, 0, {
                 "product_id": cls.screw.id, "product_qty": 4.0,
-                "product_uom_id": cls.unit.id})],
+                _BOM_UOM: cls.unit.id})],
         })
         # Widget: a batch of 1 consumes 5 screws, so 5 per unit.
         cls.bom_widget = Bom.create({
             "product_tmpl_id": cls.widget.product_tmpl_id.id,
             "product_id": cls.widget.id,
             "product_qty": 1.0,
-            "product_uom_id": cls.unit.id,
+            _BOM_UOM: cls.unit.id,
             "type": "normal",
             "bom_line_ids": [(0, 0, {
                 "product_id": cls.screw.id, "product_qty": 5.0,
-                "product_uom_id": cls.unit.id})],
+                _BOM_UOM: cls.unit.id})],
         })
         # Finished machine: a batch of 2 consumes 3 sub-assemblies, so
         # 3 / 2 = 1.5 sub-assemblies per unit.
@@ -55,11 +64,11 @@ class TestBomWhereUsed(TransactionCase):
             "product_tmpl_id": cls.finished.product_tmpl_id.id,
             "product_id": cls.finished.id,
             "product_qty": 2.0,
-            "product_uom_id": cls.unit.id,
+            _BOM_UOM: cls.unit.id,
             "type": "normal",
             "bom_line_ids": [(0, 0, {
                 "product_id": cls.subassy.id, "product_qty": 3.0,
-                "product_uom_id": cls.unit.id})],
+                _BOM_UOM: cls.unit.id})],
         })
 
     def _run(self, product, **kwargs):
@@ -131,11 +140,11 @@ class TestBomWhereUsed(TransactionCase):
             "product_tmpl_id": mix.product_tmpl_id.id,
             "product_id": mix.id,
             "product_qty": 1.0,
-            "product_uom_id": self.unit.id,
+            _BOM_UOM: self.unit.id,
             "type": "normal",
             "bom_line_ids": [(0, 0, {
                 "product_id": powder.id, "product_qty": 2500.0,
-                "product_uom_id": gram.id})],
+                _BOM_UOM: gram.id})],
         })
         wizard = self._run(powder, max_depth=2)
         line = self._uses(wizard)[mix]
@@ -180,17 +189,17 @@ class TestBomWhereUsed(TransactionCase):
             "product_tmpl_id": self.screw.product_tmpl_id.id,
             "product_id": self.screw.id,
             "product_qty": 1.0,
-            "product_uom_id": self.unit.id,
+            _BOM_UOM: self.unit.id,
             "type": "normal",
         })
         self.env.cr.execute(
             """
             INSERT INTO mrp_bom_line
                 (bom_id, product_id, product_tmpl_id, product_qty,
-                 product_uom_id, sequence, company_id,
+                 {uom}, sequence, company_id,
                  create_uid, write_uid, create_date, write_date)
             VALUES (%s, %s, %s, 1.0, %s, 1, %s, 1, 1, now(), now())
-            """,
+            """.format(uom=_BOM_UOM),
             (screw_bom.id, self.subassy.id,
              self.subassy.product_tmpl_id.id, self.unit.id,
              self.env.company.id),
@@ -210,11 +219,11 @@ class TestBomWhereUsed(TransactionCase):
             "product_tmpl_id": ghost.product_tmpl_id.id,
             "product_id": ghost.id,
             "product_qty": 1.0,
-            "product_uom_id": self.unit.id,
+            _BOM_UOM: self.unit.id,
             "type": "normal",
             "bom_line_ids": [(0, 0, {
                 "product_id": self.orphan.id, "product_qty": 2.0,
-                "product_uom_id": self.unit.id})],
+                _BOM_UOM: self.unit.id})],
         })
         # A zero output quantity cannot be created through the ORM or
         # even stored while the table constraint is in place, so the

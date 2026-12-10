@@ -5,6 +5,15 @@ from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+# mrp.bom.product_uom_id, mrp.bom.line.product_uom_id and
+# mrp.production.product_uom_id all became uom_id in Odoo 20. The fixtures
+# below name the field, and the column, that the running series uses.
+from odoo import release as _release
+
+_BOM_UOM = "uom_id" if _release.version_info[0] >= 20 else "product_uom_id"
+
+
+
 
 @tagged("post_install", "-at_install")
 class TestMrpOrderCheck(TransactionCase):
@@ -34,14 +43,14 @@ class TestMrpOrderCheck(TransactionCase):
             "product_tmpl_id": cls.frame.product_tmpl_id.id,
             "product_id": cls.frame.id,
             "product_qty": 1.0,
-            "product_uom_id": cls.unit.id,
+            _BOM_UOM: cls.unit.id,
             "type": "normal",
             "consumption": "warning",
             "bom_line_ids": [
                 (0, 0, {"product_id": cls.bolt.id, "product_qty": 4.0,
-                        "product_uom_id": cls.unit.id}),
+                        _BOM_UOM: cls.unit.id}),
                 (0, 0, {"product_id": cls.plate.id, "product_qty": 1.0,
-                        "product_uom_id": cls.unit.id}),
+                        _BOM_UOM: cls.unit.id}),
             ],
         })
 
@@ -52,7 +61,7 @@ class TestMrpOrderCheck(TransactionCase):
         order = self.env["mrp.production"].create({
             "product_id": self.frame.id,
             "product_qty": qty,
-            "product_uom_id": self.unit.id,
+            _BOM_UOM: self.unit.id,
             "bom_id": (bom or self.bom).id,
         })
         order.action_confirm()
