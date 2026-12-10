@@ -9,6 +9,24 @@ pending requests are not held.
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+# hr.leave.type became hr.work.entry.type in Odoo 20, and the link field on
+# hr.leave and hr.leave.allocation became work_entry_type_id. The type also
+# gained a required payroll code there. One test text serves all three
+# series by asking the registry rather than the version number.
+from odoo import release as _release
+
+_V20 = _release.version_info[0] >= 20
+_TYPE_MODEL = "hr.work.entry.type" if _V20 else "hr.leave.type"
+_LEAVE_TYPE_FIELD = "work_entry_type_id" if _V20 else "holiday_status_id"
+
+
+def _type_values(env, **values):
+    """Values for a leave type, with the payroll code Odoo 20 requires."""
+    if "code" in env[_TYPE_MODEL]._fields:
+        values.setdefault("code", values["name"].upper().replace(" ", "_"))
+    return values
+
+
 
 @tagged("post_install", "-at_install")
 class TestLeaveBalance(TransactionCase):
@@ -19,28 +37,30 @@ class TestLeaveBalance(TransactionCase):
         # 18 declares requires_allocation as a selection, 19 as a boolean.
         # One source for both branches means asking the field, not the
         # version number.
-        field = cls.env["hr.work.entry.type"]._fields["requires_allocation"]
+        field = cls.env[_TYPE_MODEL]._fields["requires_allocation"]
         no_allocation_needed = False if field.type == "boolean" else "no"
 
         allocation_needed = True if field.type == "boolean" else "yes"
-        cls.leave_type = cls.env["hr.work.entry.type"].create({
-            "name": "MNA Annual",
-            "requires_allocation": allocation_needed,
-            "leave_validation_type": "hr",
-            "request_unit": "day",
-        })
-        cls.other_type = cls.env["hr.work.entry.type"].create({
-            "name": "MNA Unpaid",
-            "requires_allocation": no_allocation_needed,
-            "leave_validation_type": "hr",
-            "request_unit": "day",
-        })
+        cls.leave_type = cls.env[_TYPE_MODEL].create(_type_values(
+            cls.env,
+            name="MNA Annual",
+            requires_allocation=allocation_needed,
+            leave_validation_type="hr",
+            request_unit="day",
+        ))
+        cls.other_type = cls.env[_TYPE_MODEL].create(_type_values(
+            cls.env,
+            name="MNA Unpaid",
+            requires_allocation=no_allocation_needed,
+            leave_validation_type="hr",
+            request_unit="day",
+        ))
         cls.employee = cls.env["hr.employee"].create({"name": "Rana Khalil"})
 
         cls.allocation = cls.env["hr.leave.allocation"].create({
             "name": "2025 annual leave",
             "employee_id": cls.employee.id,
-            "work_entry_type_id": cls.leave_type.id,
+            _LEAVE_TYPE_FIELD: cls.leave_type.id,
             "number_of_days": 20.0,
             "date_from": "2025-01-01",
         })
@@ -55,7 +75,7 @@ class TestLeaveBalance(TransactionCase):
         leave = cls.env["hr.leave"].create({
             "name": "Leave %s" % date_from,
             "employee_id": cls.employee.id,
-            "work_entry_type_id": cls.leave_type.id,
+            _LEAVE_TYPE_FIELD: cls.leave_type.id,
             "request_date_from": date_from,
             "request_date_to": date_to,
         })
@@ -72,7 +92,7 @@ class TestLeaveBalance(TransactionCase):
         return balance
 
     def _annual(self, balance):
-        return balance.line_ids.filtered(lambda l: l.work_entry_type_id == self.leave_type)
+        return balance.line_ids.filtered(lambda l: l[_LEAVE_TYPE_FIELD] == self.leave_type)
 
     # -- the balance ------------------------------------------------------
 
@@ -112,7 +132,7 @@ class TestLeaveBalance(TransactionCase):
         self.env["hr.leave.allocation"].create({
             "name": "2025 annual leave, not yet approved",
             "employee_id": colleague.id,
-            "work_entry_type_id": self.leave_type.id,
+            _LEAVE_TYPE_FIELD: self.leave_type.id,
             "number_of_days": 12.0,
             "date_from": "2025-01-01",
         })
@@ -123,7 +143,7 @@ class TestLeaveBalance(TransactionCase):
             "hide_empty": False,
         })
         balance.action_compute()
-        line = balance.line_ids.filtered(lambda l: l.work_entry_type_id == self.leave_type)
+        line = balance.line_ids.filtered(lambda l: l[_LEAVE_TYPE_FIELD] == self.leave_type)
         self.assertAlmostEqual(line.allocated_days, 0.0, places=2)
         self.assertAlmostEqual(line.remaining_days, 0.0, places=2)
 
@@ -146,7 +166,7 @@ class TestLeaveBalance(TransactionCase):
     def test_ledger(self):
         """One allocation in, two requests out, signed so the column adds up."""
         balance = self._balance()
-        ledger = balance.ledger_ids.filtered(lambda l: l.work_entry_type_id == self.leave_type)
+        ledger = balance.ledger_ids.filtered(lambda l: l[_LEAVE_TYPE_FIELD] == self.leave_type)
         self.assertEqual(len(ledger), 3)
         self.assertAlmostEqual(sum(ledger.mapped("days")), 15.0, places=2)
         allocation_line = ledger.filtered(lambda l: l.kind == "allocation")
@@ -165,11 +185,11 @@ class TestLeaveBalance(TransactionCase):
 
     def test_empty_types_are_hidden_by_default(self):
         balance = self._balance()
-        self.assertNotIn(self.other_type, balance.line_ids.mapped("work_entry_type_id"))
+        self.assertNotIn(self.other_type, balance.line_ids.mapped(_LEAVE_TYPE_FIELD))
 
     def test_empty_types_can_be_shown(self):
         balance = self._balance(hide_empty=False)
-        line = balance.line_ids.filtered(lambda l: l.work_entry_type_id == self.other_type)
+        line = balance.line_ids.filtered(lambda l: l[_LEAVE_TYPE_FIELD] == self.other_type)
         self.assertTrue(line)
         self.assertEqual(line.allocated_days, 0.0)
         self.assertEqual(line.remaining_days, 0.0)
@@ -184,16 +204,16 @@ class TestLeaveBalance(TransactionCase):
         """Two days of a type with no allocation is two days taken, not
         minus two days remaining."""
         self._leave("2025-06-02", "2025-06-03", "validate")
-        unlimited = self.env["hr.work.entry.type"].browse(self.other_type.id)
+        unlimited = self.env[_TYPE_MODEL].browse(self.other_type.id)
         leave = self.env["hr.leave"].create({
             "name": "Unpaid",
             "employee_id": self.employee.id,
-            "work_entry_type_id": unlimited.id,
+            _LEAVE_TYPE_FIELD: unlimited.id,
             "request_date_from": "2025-06-09",
             "request_date_to": "2025-06-10",
         })
         leave.state = "validate"
-        line = self._balance().line_ids.filtered(lambda l: l.work_entry_type_id == unlimited)
+        line = self._balance().line_ids.filtered(lambda l: l[_LEAVE_TYPE_FIELD] == unlimited)
         self.assertFalse(line.limited)
         self.assertAlmostEqual(line.taken_days, 2.0, places=2)
         self.assertAlmostEqual(line.remaining_days, 0.0, places=2)

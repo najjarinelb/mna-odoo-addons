@@ -35,7 +35,7 @@ How the period is read
 
 Read only. It reports, it never edits a request or an allocation.
 
-Works on Odoo 18 and 19, Community and Enterprise. Free and open source,
+Works on Odoo 18, 19 and 20, Community and Enterprise. Free and open source,
 LGPL-3.
 """,
     "author": "Mohammad Najjarine",

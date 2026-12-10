@@ -281,9 +281,15 @@ class MnaMrpOrderCheck(models.TransientModel):
 
         Reporting those orders for consuming a different quantity is
         arguing with a setting somebody chose on purpose.
+
+        Odoo 20 removed mrp.bom.consumption altogether, so there is no
+        such setting to respect there and every order is checked against
+        the tolerance.
         """
         bom = move.raw_material_production_id.bom_id
-        return bool(bom) and bom.consumption == "flexible"
+        if not bom or "consumption" not in bom._fields:
+            return False
+        return bom.consumption == "flexible"
 
     def _check_zero_cost(self, move, base):
         product = move.product_id
