@@ -34,7 +34,7 @@ BANNER = (1120, 560)
 ICON_RENDER = 560
 ICON_OUT = 140
 AUTHOR = "Mohammad Najjarine"
-VERSIONS = "Odoo 18 & 19"
+VERSIONS = "Odoo 18, 19 & 20"
 
 
 def font(size, bold=True):
@@ -144,6 +144,10 @@ def make_icon(path, code):
 
 MODULES = [
     # repo, module, code, title, subtitle
+    ("mna-odoo-apps", "mna_rma_warranty", "RMA",
+     "Returns and Warranty",
+     "RMA, warranty cover, and who pays for the repair"),
+
     ("mna-odoo-apps", "mna_knowledge_base", "KB",
      "Knowledge Base and Wiki",
      "Revisions, review cycles, required reading and a help centre"),
