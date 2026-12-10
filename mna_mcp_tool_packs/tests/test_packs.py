@@ -108,7 +108,14 @@ class TestMcpToolPacks(HttpCase):
         tools = self._rpc("tools/list")["result"]["tools"]
         names = {tool["name"] for tool in tools}
         self.assertIn("search_records", names, "core tools must survive the extension")
-        self.assertIn("sales_summary", names)
+        # A pack is only offered to the client when the Odoo app it reports
+        # on is installed, so assert the sales tool only where Sales is.
+        if "sale.order" in self.env:
+            self.assertIn("sales_summary", names)
+        else:
+            self.assertNotIn(
+                "sales_summary", names,
+                "a pack must not be offered when its app is absent")
         for tool in tools:
             self.assertNotIn("_available", tool, "internal keys must not reach the client")
             self.assertIn("inputSchema", tool)
