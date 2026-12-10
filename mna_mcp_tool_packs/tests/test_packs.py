@@ -1,5 +1,7 @@
 from datetime import date, timedelta
 
+import unittest
+
 from odoo.tests import HttpCase, tagged
 
 from odoo.addons.mna_mcp_server.controllers.main import EXTRA_TOOLS
@@ -16,16 +18,22 @@ class TestMcpToolPacks(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        groups = [
-            (4, cls.env.ref(xmlid).id)
-            for xmlid in (
-                "base.group_user",
-                "account.group_account_invoice",
-                "sales_team.group_sale_salesman",
-                "stock.group_stock_user",
-                "purchase.group_purchase_user",
-            )
-        ]
+        # The packs are deliberately optional: the manifest depends on the
+        # MCP server alone, so a customer who wants only the stock pack is
+        # not made to install Sales, Invoicing and Purchase as well. That
+        # means a group, and the pack that needs it, may legitimately be
+        # absent here. Take the groups that exist and skip the packs whose
+        # module is not installed, rather than erroring on the whole suite.
+        groups = [(4, cls.env.ref("base.group_user").id)]
+        for xmlid in (
+            "account.group_account_invoice",
+            "sales_team.group_sale_salesman",
+            "stock.group_stock_user",
+            "purchase.group_purchase_user",
+        ):
+            group = cls.env.ref(xmlid, raise_if_not_found=False)
+            if group:
+                groups.append((4, group.id))
         # res.users.groups_id was renamed group_ids in Odoo 19.
         groups_field = (
             "group_ids" if "group_ids" in cls.env["res.users"]._fields else "groups_id"
@@ -38,6 +46,15 @@ class TestMcpToolPacks(HttpCase):
             }
         )
         _record, cls.secret = cls.env["mna.mcp.key"]._generate("pack tests", cls.user)
+
+    def _needs(self, *models):
+        """Skip a pack's test when the Odoo app that pack reports on is
+        absent, so the reason is stated rather than read as a pass."""
+        missing = [m for m in models if m not in self.env]
+        if missing:
+            raise unittest.SkipTest(
+                "not installed, so this pack has nothing to report on: %s"
+                % ", ".join(missing))
 
     def _expose(self, *models):
         for name in models:
@@ -98,6 +115,7 @@ class TestMcpToolPacks(HttpCase):
 
     def test_03_allowlist_is_enforced(self):
         """A pack tool must stay shut until its model is exposed."""
+        self._needs("sale.order")
         self.env["mna.mcp.model"].search([("model", "=", "sale.order")]).write(
             {"allow_read": False}
         )
@@ -107,6 +125,7 @@ class TestMcpToolPacks(HttpCase):
         self.assertIn("sale.order", text)
 
     def test_04_sales_summary_matches_a_hand_count(self):
+        self._needs("sale.order")
         self._expose("sale.order", "sale.order.line")
         today = date.today()
         partner = self.env["res.partner"].create({"name": "Pack Customer"})
@@ -150,6 +169,7 @@ class TestMcpToolPacks(HttpCase):
         )
 
     def test_05_aged_receivable_buckets_by_due_date(self):
+        self._needs("account.move")
         self._expose("account.move", "account.move.line")
         today = date.today()
         partner = self.env["res.partner"].create({"name": "Pack Debtor"})
@@ -182,6 +202,7 @@ class TestMcpToolPacks(HttpCase):
 
     def test_06_unpaid_invoices_reports_residual_not_total(self):
         """A part paid invoice must show what is left, not what it was."""
+        self._needs("account.move")
         self._expose("account.move", "account.move.line")
         today = date.today()
         partner = self.env["res.partner"].create({"name": "Pack Part Payer"})
@@ -214,6 +235,7 @@ class TestMcpToolPacks(HttpCase):
         self.assertEqual(rows[0]["payment_state"], "partial")
 
     def test_07_revenue_by_period_nets_credit_notes(self):
+        self._needs("account.move")
         self._expose("account.move")
         today = date.today()
         partner = self.env["res.partner"].create({"name": "Pack Revenue"})
@@ -246,6 +268,7 @@ class TestMcpToolPacks(HttpCase):
         self.assertTrue(row, "the current month must appear as %s" % label)
 
     def test_08_stock_on_hand_sums_internal_locations(self):
+        self._needs("stock.quant")
         self._expose("stock.quant")
         product = self.env["product.product"].create(
             {"name": "Pack Stocked", "is_storable": True}
@@ -267,6 +290,7 @@ class TestMcpToolPacks(HttpCase):
         self.assertAlmostEqual(rows[0]["available"], 17.0, places=3)
 
     def test_09_low_stock_flags_a_product_under_its_minimum(self):
+        self._needs("stock.warehouse.orderpoint")
         self._expose("stock.quant")
         product = self.env["product.product"].create(
             {"name": "Pack Reordered", "is_storable": True}
@@ -288,6 +312,7 @@ class TestMcpToolPacks(HttpCase):
         self.assertAlmostEqual(rows[0]["shortfall"], 10.0, places=3)
 
     def test_10_purchase_summary_groups_by_vendor(self):
+        self._needs("purchase.order")
         self._expose("purchase.order", "purchase.order.line")
         vendor = self.env["res.partner"].create({"name": "Pack Vendor"})
         product = self.env["product.product"].create({"name": "Pack Supply"})
@@ -318,6 +343,7 @@ class TestMcpToolPacks(HttpCase):
         self.assertAlmostEqual(rows[0]["spend"], 100.0, places=2)
 
     def test_11_bad_arguments_are_refused_clearly(self):
+        self._needs("sale.order")
         self._expose("sale.order")
         for arguments, fragment in (
             ({"period": "last_century"}, "period"),
@@ -331,6 +357,7 @@ class TestMcpToolPacks(HttpCase):
             self.assertIn(fragment, text)
 
     def test_12_pack_calls_are_audited(self):
+        self._needs("sale.order")
         self._expose("sale.order")
         before = self.env["mna.mcp.log"].search_count([("tool", "=", "sales_summary")])
         self._ok("sales_summary", {"period": "today"})
