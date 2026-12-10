@@ -3,6 +3,8 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import fields
 from odoo.exceptions import UserError
+import unittest
+
 from odoo.tests import TransactionCase, tagged
 
 # mrp.bom.product_uom_id, mrp.bom.line.product_uom_id and
@@ -199,6 +201,10 @@ class TestMrpOrderCheck(TransactionCase):
 
     def test_flexible_consumption_bom_is_not_nagged(self):
         """A BoM set to flexible is meant to vary, so leave it alone."""
+        if "consumption" not in self.env["mrp.bom"]._fields:
+            raise unittest.SkipTest(
+                "mrp.bom.consumption was removed in Odoo 20, so there is no "
+                "flexible setting to respect")
         flexible = self.bom.copy({"consumption": "flexible"})
         order = self._make_order(10.0, bom=flexible)
         self._finish(order, consumption={self.bolt: 80.0})
