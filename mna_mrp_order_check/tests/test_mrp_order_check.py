@@ -39,20 +39,24 @@ class TestMrpOrderCheck(TransactionCase):
         cls.frame = Product.create({
             "name": "MNA Frame", "is_storable": True,
             "standard_price": 0.0, "uom_id": cls.unit.id})
-        cls.bom = cls.env["mrp.bom"].create({
+        # mrp.bom.consumption, the tolerance on over- and under-consumption,
+        # was removed from Odoo 20 altogether. Set it only where it exists.
+        bom_values = {
             "product_tmpl_id": cls.frame.product_tmpl_id.id,
             "product_id": cls.frame.id,
             "product_qty": 1.0,
             _BOM_UOM: cls.unit.id,
             "type": "normal",
-            "consumption": "warning",
             "bom_line_ids": [
                 (0, 0, {"product_id": cls.bolt.id, "product_qty": 4.0,
                         _BOM_UOM: cls.unit.id}),
                 (0, 0, {"product_id": cls.plate.id, "product_qty": 1.0,
                         _BOM_UOM: cls.unit.id}),
             ],
-        })
+        }
+        if "consumption" in cls.env["mrp.bom"]._fields:
+            bom_values["consumption"] = "warning"
+        cls.bom = cls.env["mrp.bom"].create(bom_values)
 
     # ------------------------------------------------------------------
     # helpers
