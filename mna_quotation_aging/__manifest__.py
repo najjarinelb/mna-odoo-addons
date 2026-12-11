@@ -1,8 +1,8 @@
 {
-    "name": "Quotation Pipeline Aging | Quote Age, Expiry & Win Rate Report",
+    "name": "Quotation Aging Report",
     "version": "18.0.1.0.0",
     "category": "Sales/Sales",
-    "summary": "How old the open quotations are, how many expired, who wins and who does not",
+    "summary": "Quotation Pipeline Aging | Quote Age, Expiry & Win Rate Report. How old the open quotations are, how many expired, who wins and who does not",
     "description": """
 Quotation Pipeline Aging
 ========================

@@ -1,8 +1,8 @@
 {
-    "name": "BoM Where Used Multi-Level | Component Usage & Reverse BoM Report",
+    "name": "BoM Where Used Report",
     "version": "18.0.1.0.0",
     "category": "Manufacturing/Manufacturing",
-    "summary": "Every bill of materials that consumes a component, direct and at any depth",
+    "summary": "BoM Where Used Multi-Level | Component Usage & Reverse BoM Report. Every bill of materials that consumes a component, direct and at any depth",
     "description": """
 BoM Where Used (Multi-Level)
 ============================

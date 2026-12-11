@@ -1,8 +1,8 @@
 {
-    "name": "MCP Server for Odoo | Connect Claude & ChatGPT to Odoo",
+    "name": "MCP Server for Odoo",
     "version": "18.0.1.0.0",
     "category": "Productivity/Tools",
-    "summary": "Connect Claude, ChatGPT and any MCP client to Odoo 18 Community or Enterprise over a native /mcp endpoint",
+    "summary": "MCP Server for Odoo | Connect Claude & ChatGPT to Odoo. Connect Claude, ChatGPT and any MCP client to Odoo 18 Community or Enterprise over a native /mcp endpoint",
     "description": """
 MCP Server for Odoo Community
 =============================
