@@ -1,7 +1,7 @@
 {
-    "name": "Currency Rate Auto Update | Daily ECB Exchange Rates for Odoo Community",
+    "name": "Currency Rate Update",
     "version": "20.0.1.0.0",
-    "summary": "Daily exchange rates from the ECB and other free providers, "
+    "summary": "Currency Rate Auto Update | Daily ECB Exchange Rates for Odoo Community. Daily exchange rates from the ECB and other free providers, for Odoo Community"
                "for Odoo Community",
     "description": """
 Currency Rate Auto Update

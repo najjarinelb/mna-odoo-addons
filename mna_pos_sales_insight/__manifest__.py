@@ -1,8 +1,8 @@
 {
-    "name": "POS Sales Insight | POS Margin, Discount Cost & Peak Hours Report",
+    "name": "POS Sales Insight",
     "version": "20.0.1.0.0",
     "category": "Sales/Point of Sale",
-    "summary": "POS reporting with margin, discount cost and peak hours, which the standard report does not carry",
+    "summary": "POS Sales Insight | POS Margin, Discount Cost & Peak Hours Report. POS reporting with margin, discount cost and peak hours, which the standard report does not carry",
     "description": """
 POS Sales Insight
 =================

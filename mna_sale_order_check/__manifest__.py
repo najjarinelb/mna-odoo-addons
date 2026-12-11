@@ -1,8 +1,8 @@
 {
-    "name": "Sales Order Check | Under Cost, Over Discount & Not Invoiced Audit",
+    "name": "Sales Order Check",
     "version": "20.0.1.0.0",
     "category": "Sales/Sales",
-    "summary": "The sales orders sold under cost, discounted past the limit, delivered and never invoiced",
+    "summary": "Sales Order Check | Under Cost, Over Discount & Not Invoiced Audit. The sales orders sold under cost, discounted past the limit, delivered and never invoiced",
     "description": """
 Sales Order Check
 =================

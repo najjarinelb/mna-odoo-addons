@@ -1,8 +1,8 @@
 {
-    "name": "POS Session Check | Cash Difference & Unposted Session Audit",
+    "name": "POS Session Check",
     "version": "20.0.1.0.0",
     "category": "Sales/Point of Sale",
-    "summary": "Find the Point of Sale sessions that closed short, stayed open, or never reached your accounts",
+    "summary": "POS Session Check | Cash Difference & Unposted Session Audit. Find the Point of Sale sessions that closed short, stayed open, or never reached your accounts",
     "description": """
 POS Session Check
 =================
