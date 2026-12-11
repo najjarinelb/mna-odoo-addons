@@ -61,7 +61,7 @@ installed, so the client is never offered a tool that cannot work.
     "data": [],
     "images": [
         "static/description/banner.png",
-        "static/description/01_tools.png",
+        "static/description/01_tools_screenshot.png",
         "static/description/02_call_log.png",
         "static/description/03_answer.png",
         "static/description/04_exposed_models.png",

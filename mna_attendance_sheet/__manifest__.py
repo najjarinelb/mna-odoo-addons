@@ -51,7 +51,7 @@ LGPL-3.
     ],
     "images": [
         "static/description/banner.png",
-        "static/description/01_summary.png",
+        "static/description/01_summary_screenshot.png",
         "static/description/02_detail.png",
     ],
     "installable": True,
