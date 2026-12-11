@@ -48,7 +48,7 @@ Free and open source, LGPL-3.
     ],
     "images": [
         "static/description/banner.png",
-        "static/description/01_check.png",
+        "static/description/01_check_screenshot.png",
     ],
     "installable": True,
     "application": False,

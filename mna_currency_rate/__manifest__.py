@@ -59,7 +59,7 @@ written against that company's own currency.
     ],
     "images": [
         "static/description/banner.png",
-        "static/description/01_settings.png",
+        "static/description/01_settings_screenshot.png",
         "static/description/02_updates.png",
         "static/description/03_currencies.png",
     ],
