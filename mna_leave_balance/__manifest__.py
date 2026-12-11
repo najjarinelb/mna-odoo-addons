@@ -1,8 +1,8 @@
 {
-    "name": "Time Off Balance & Ledger | Leave Balance Report per Employee & Type",
+    "name": "Time Off Balance Report",
     "version": "19.0.1.0.0",
     "category": "Human Resources/Time Off",
-    "summary": "Allocated, taken, awaiting approval and remaining, per employee and per type, with every movement behind the figure",
+    "summary": "Time Off Balance & Ledger | Leave Balance Report per Employee & Type. Allocated, taken, awaiting approval and remaining, per employee and per type, with every movement behind the figure",
     "description": """
 Time Off Balance & Ledger Report
 ================================

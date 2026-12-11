@@ -1,8 +1,8 @@
 {
-    "name": "Manufacturing Order Check | MO Audit for Zero Cost & Missing Consumption",
+    "name": "Manufacturing Order Check",
     "version": "19.0.1.0.0",
     "category": "Manufacturing/Manufacturing",
-    "summary": "The manufacturing orders that closed wrong, consumed nothing, or will cost you nothing",
+    "summary": "Manufacturing Order Check | MO Audit for Zero Cost & Missing Consumption. The manufacturing orders that closed wrong, consumed nothing, or will cost you nothing",
     "description": """
 Manufacturing Order Check
 =========================

@@ -1,8 +1,8 @@
 {
-    "name": "Sequence Gap & Duplicate Report | Invoice Numbering Audit for VAT",
+    "name": "Sequence Gap Report",
     "version": "19.0.1.0.0",
     "category": "Accounting/Accounting",
-    "summary": "Find missing and duplicated numbers in invoice and journal entry sequences, for audit and VAT compliance",
+    "summary": "Sequence Gap & Duplicate Report | Invoice Numbering Audit for VAT. Find missing and duplicated numbers in invoice and journal entry sequences, for audit and VAT compliance",
     "description": """
 Sequence Gap & Duplicate Report
 ===============================
