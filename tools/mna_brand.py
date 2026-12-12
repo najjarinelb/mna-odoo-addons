@@ -144,6 +144,10 @@ def make_icon(path, code):
 
 MODULES = [
     # repo, module, code, title, subtitle
+    ("mna-odoo-apps", "mna_mrp_scheduler", "WCS",
+     "Work Center Scheduler",
+     "Finite capacity planning against the hours a work center really has"),
+
     ("mna-odoo-apps", "mna_budget_commitment", "BCC",
      "Budget Commitment Control",
      "Reserve budget when the order is confirmed, not when the bill lands"),
