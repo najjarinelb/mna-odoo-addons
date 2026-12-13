@@ -1,6 +1,7 @@
 <section style="font-family:Inter,Helvetica,Arial,sans-serif;margin:0 auto;padding:10px 16px;">
 <div style="text-align:center;margin-bottom:26px;"><img src="banner.png" style="max-width:100%;border-radius:12px;" alt="BoM Where Used (Multi-Level)"/></div>
 <h2 style="color:#261a24;">BoM Where Used (Multi-Level)</h2>
+  <p style="font-size:17px;line-height:1.6;color:#261a24;"><strong>Every finished product a component ends up in, however many levels down, with the quantity each one needs.</strong></p>
 <p style="font-size:16px;line-height:1.6;color:#4a4a4a;">Odoo tells you what a bill of materials is made of. It will not tell you the other way round. Pick a component and there is no screen that answers &quot;which products would I break if I changed this one&quot;. People export every bill of materials line to a spreadsheet, which only ever answers the direct level.</p>
 <p style="font-size:16px;line-height:1.6;color:#4a4a4a;">This adds that screen, and it climbs.</p>
 <p style="font-size:16px;line-height:1.6;color:#4a4a4a;">Free and open source under LGPL-3.</p>
@@ -26,6 +27,46 @@
 <tr><td style="padding:8px;border-bottom:1px solid #e6dfe4;width:30%;color:#714B67;"><strong>Licence</strong></td><td style="padding:8px;border-bottom:1px solid #e6dfe4;color:#4a4a4a;">LGPL-3, free</td></tr>
 
 </table>
+<h3 style="color:#261a24;margin-top:30px;">Questions people ask</h3>
+
+<div style="padding:18px;border:1px solid #e6dfe4;border-radius:10px;margin-bottom:14px;">
+
+<p style="margin:0 0 4px 0;color:#261a24;"><strong>How many levels deep does it go?</strong></p>
+
+<p style="margin:0 0 16px 0;color:#4a4a4a;font-size:15px;line-height:1.6;">All of them. A component inside a subassembly inside a finished product is reported against the finished product, and the path is shown so you can see how it got there.</p>
+
+<p style="margin:0 0 4px 0;color:#261a24;"><strong>Is the quantity the quantity I actually need?</strong></p>
+
+<p style="margin:0 0 16px 0;color:#4a4a4a;font-size:15px;line-height:1.6;">Yes, multiplied out through every level. One bracket in a subassembly that the finished product uses four of is reported as four, not as one. That multiplication is the whole reason to use a report rather than clicking through bills of materials by hand.</p>
+
+<p style="margin:0 0 4px 0;color:#261a24;"><strong>What about phantom and kit bills of materials?</strong></p>
+
+<p style="margin:0 0 16px 0;color:#4a4a4a;font-size:15px;line-height:1.6;">They are followed through like any other level, so a component inside a kit still reports against the product the kit belongs to.</p>
+
+<p style="margin:0 0 4px 0;color:#261a24;"><strong>Will a loop in my bills of materials hang it?</strong></p>
+
+<p style="margin:0 0 0 0;color:#4a4a4a;font-size:15px;line-height:1.6;">No. A bill of materials that eventually contains itself is detected and the branch stops rather than recursing forever.</p>
+
+</div>
+
+
+<h3 style="color:#261a24;margin-top:30px;">Changelog</h3>
+
+
+<div style="padding:18px;border:1px solid #e6dfe4;border-radius:10px;margin-bottom:14px;">
+
+<p style="margin:0 0 4px 0;color:#261a24;"><strong>1.0.0 &nbsp;&mdash;&nbsp; 14 December 2026</strong></p>
+
+<p style="margin:0;color:#4a4a4a;font-size:15px;line-height:1.6;">First release, for Odoo 18, 19 and 20. Multi level reverse bill of materials lookup with quantities multiplied out through every level, phantom bills followed, and loop detection.</p>
+
+</div>
+
+
+<h3 style="color:#261a24;margin-top:30px;">Support</h3>
+
+
+<p style="font-size:16px;line-height:1.6;color:#4a4a4a;">This app is free and open source under LGPL-3. Bug reports are welcome and are usually answered the same day; fixes are published to the repository and the listing is updated. There is no paid tier of this app and no feature held back. If it is useful, a rating on this page is worth more than anything else you could send, because a listing with real feedback is the only record a small publisher can build.</p>
+
 <!-- najjarine-tech-contact -->
 <h3 style="color:#261a24;margin-top:30px;">Najjarine Tech</h3>
 <div style="padding:24px;border:1px solid #e6dfe4;border-radius:10px;">
