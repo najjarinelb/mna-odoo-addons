@@ -1,6 +1,7 @@
 <section style="font-family:Inter,Helvetica,Arial,sans-serif;max-width:1100px;margin:0 auto;padding:10px 16px;">
   <div style="text-align:center;margin-bottom:26px;"><img src="banner.png" style="max-width:100%;border-radius:12px;" alt="Odoo Health Check"/></div>
   <h2 style="color:#261a24;">Odoo Health Check</h2>
+  <p style="font-size:17px;line-height:1.6;color:#261a24;"><strong>Failed cron jobs, stuck outgoing mail and a database quietly doubling in size, all on one read only screen instead of four Technical menus.</strong></p>
   <p style="font-size:16px;line-height:1.6;color:#4a4a4a;">Scheduled actions fail silently. Emails sit in the queue for weeks. The database doubles in size and nobody notices until the server fills up. None of this is visible anywhere in standard Odoo without digging through Technical menus one at a time. This module puts it on one screen, read-only, on demand.</p>
   <h3 style="color:#261a24;margin-top:30px;">What you get</h3>
   <div>
@@ -43,6 +44,46 @@
   <ol style="font-size:15px;line-height:1.5;color:#4a4a4a;"><li style='margin-bottom:8px;'>Install the module and open the <b>Health Check</b> app. It runs immediately.</li><li style='margin-bottom:8px;'>Red is a problem, amber is worth a look, green is fine.</li><li style='margin-bottom:8px;'>Click <b>Open</b> on any line to see the records behind it.</li><li style='margin-bottom:8px;'>Click <b>Run Again</b> after you have fixed something.</li></ol>
   <h3 style="color:#261a24;">Good to know</h3>
   <p style="color:#4a4a4a;">Everything is read-only and nothing leaves your database: there is no phoning home, no external service and no data collection. Only users with settings access can run it. If one check cannot run on your version it reports itself and the rest still complete.</p>
+
+<h3 style="color:#261a24;margin-top:30px;">Questions people ask</h3>
+
+<div style="padding:18px;border:1px solid #e6dfe4;border-radius:10px;margin-bottom:14px;">
+
+<p style="margin:0 0 4px 0;color:#261a24;"><strong>Does it change anything in my database?</strong></p>
+
+<p style="margin:0 0 16px 0;color:#4a4a4a;font-size:15px;line-height:1.6;">No. Every figure is read, nothing is written, and there is no button that fixes anything. It is a report, deliberately, because a tool that both diagnoses and repairs is one somebody runs on a production database at four in the afternoon.</p>
+
+<p style="margin:0 0 4px 0;color:#261a24;"><strong>How much does it cost to run on a big database?</strong></p>
+
+<p style="margin:0 0 16px 0;color:#4a4a4a;font-size:15px;line-height:1.6;">The size figures come from PostgreSQL's own catalogue rather than from counting rows, so they return in about the same time on a database of ten gigabytes as on one of ten megabytes. The cron and mail checks read small tables.</p>
+
+<p style="margin:0 0 4px 0;color:#261a24;"><strong>Who can see it?</strong></p>
+
+<p style="margin:0 0 16px 0;color:#4a4a4a;font-size:15px;line-height:1.6;">Settings access only, because the figures say things about your server that an ordinary user has no reason to see.</p>
+
+<p style="margin:0 0 4px 0;color:#261a24;"><strong>Is it really free?</strong></p>
+
+<p style="margin:0 0 0 0;color:#4a4a4a;font-size:15px;line-height:1.6;">Yes, under LGPL-3, with no paid version withheld and no feature behind a key. If it saves you an afternoon, a rating on this page is the thanks that helps most.</p>
+
+</div>
+
+
+<h3 style="color:#261a24;margin-top:30px;">Changelog</h3>
+
+
+<div style="padding:18px;border:1px solid #e6dfe4;border-radius:10px;margin-bottom:14px;">
+
+<p style="margin:0 0 4px 0;color:#261a24;"><strong>1.0.0 &nbsp;&mdash;&nbsp; 14 December 2026</strong></p>
+
+<p style="margin:0;color:#4a4a4a;font-size:15px;line-height:1.6;">First release, for Odoo 18, 19 and 20. Failed and long running scheduled actions, stuck outgoing mail, database and largest table sizes, and attachment volume, on one read only screen behind Settings access.</p>
+
+</div>
+
+
+<h3 style="color:#261a24;margin-top:30px;">Support</h3>
+
+
+<p style="font-size:16px;line-height:1.6;color:#4a4a4a;">This app is free and open source under LGPL-3. Bug reports are welcome and are usually answered the same day; fixes are published to the repository and the listing is updated. There is no paid tier of this app and no feature held back. If it is useful, a rating on this page is worth more than anything else you could send, because a listing with real feedback is the only record a small publisher can build.</p>
 
 <!-- najjarine-tech-contact -->
 <h3 style="color:#261a24;margin-top:30px;">Najjarine Tech</h3>
