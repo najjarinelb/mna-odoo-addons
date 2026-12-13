@@ -148,6 +148,10 @@ MODULES = [
      "Work Center Scheduler",
      "Finite capacity planning against the hours a work center really has"),
 
+    ("mna-odoo-apps", "mna_intercompany_trade", "ICT",
+     "Intercompany Trade",
+     "Stock, transfer price and the matching invoice and bill, between your companies"),
+
     ("mna-odoo-apps", "mna_budget_commitment", "BCC",
      "Budget Commitment Control",
      "Reserve budget when the order is confirmed, not when the bill lands"),
