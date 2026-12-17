@@ -156,6 +156,10 @@ MODULES = [
      "Intercompany Trade",
      "Stock, transfer price and the matching invoice and bill, between your companies"),
 
+    ("mna-odoo-apps", "mna_rebate", "RBT",
+     "Rebate Agreements",
+     "Tiered volume rebates for customers and suppliers, accrued monthly and settled as credit notes"),
+
     ("mna-odoo-apps", "mna_budget_commitment", "BCC",
      "Budget Commitment Control",
      "Reserve budget when the order is confirmed, not when the bill lands"),
