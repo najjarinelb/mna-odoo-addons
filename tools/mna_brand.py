@@ -164,6 +164,10 @@ MODULES = [
      "Intercompany Trade",
      "Stock, transfer price and the matching invoice and bill, between your companies"),
 
+    ("mna-odoo-apps", "mna_project_wip", "WIP",
+     "Project WIP Revenue",
+     "Percentage of completion revenue, over and under billing and a retention register for contract work"),
+
     ("mna-odoo-apps", "mna_rebate", "RBT",
      "Rebate Agreements",
      "Tiered volume rebates for customers and suppliers, accrued monthly and settled as credit notes"),
