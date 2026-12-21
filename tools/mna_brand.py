@@ -144,6 +144,10 @@ def make_icon(path, code):
 
 MODULES = [
     # repo, module, code, title, subtitle
+    ("mna-odoo-apps", "mna_cash_forecast", "CFC",
+     "Cash Flow Forecast",
+     "What the bank balance does next, and the invoices and cheques behind it"),
+
     ("mna-odoo-apps", "mna_stock_provision", "PRV",
      "Stock Aging and Provision",
      "How old the stock is, what it is really worth, and the entry that says so"),
