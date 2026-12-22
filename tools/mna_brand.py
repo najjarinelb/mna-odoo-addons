@@ -144,6 +144,9 @@ def make_icon(path, code):
 
 MODULES = [
     # repo, module, code, title, subtitle
+    ("mna-odoo-apps", "mna_lease_ifrs16", "L16",
+     "Lease Accounting IFRS 16",
+     "Right of use assets, lease liabilities and the disclosure note, measured for you"),
     ("mna-odoo-apps", "mna_cash_forecast", "CFC",
      "Cash Flow Forecast",
      "What the bank balance does next, and the invoices and cheques behind it"),
