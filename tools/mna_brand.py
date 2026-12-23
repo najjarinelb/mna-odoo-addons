@@ -144,6 +144,9 @@ def make_icon(path, code):
 
 MODULES = [
     # repo, module, code, title, subtitle
+    ("mna-odoo-apps", "mna_zatca_einvoice", "ZTC",
+     "ZATCA E-Invoice Phase 2",
+     "Signed UBL invoices, the QR code and the hash chain, cleared with ZATCA"),
     ("mna-odoo-apps", "mna_lease_ifrs16", "L16",
      "Lease Accounting IFRS 16",
      "Right of use assets, lease liabilities and the disclosure note, measured for you"),
