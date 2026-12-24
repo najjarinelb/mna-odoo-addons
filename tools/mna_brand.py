@@ -144,6 +144,9 @@ def make_icon(path, code):
 
 MODULES = [
     # repo, module, code, title, subtitle
+    ("mna-odoo-apps", "mna_object_storage", "OBJ",
+     "Object Storage Offload",
+     "Attachments in an S3 compatible bucket, with migration both ways"),
     ("mna-odoo-apps", "mna_zatca_einvoice", "ZTC",
      "ZATCA E-Invoice Phase 2",
      "Signed UBL invoices, the QR code and the hash chain, cleared with ZATCA"),
