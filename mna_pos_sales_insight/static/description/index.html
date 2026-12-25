@@ -24,6 +24,23 @@
 <tr><td style="padding:8px;border-bottom:1px solid #e6dfe4;width:30%;color:#714B67;"><strong>Licence</strong></td><td style="padding:8px;border-bottom:1px solid #e6dfe4;color:#4a4a4a;">LGPL-3, free</td></tr>
 
 </table>
+<h3 style="color:#261a24;margin-top:30px;">Questions buyers ask</h3>
+<h4 style="color:#714B67;margin:18px 0 4px 0;font-size:16px;">Does this replace Odoo's own Point of Sale report?</h4>
+<p style="font-size:15px;line-height:1.6;color:#4a4a4a;">No, it sits alongside it. The standard report stays exactly where it is and keeps working; this adds one more report that carries margin, discount cost and the hour of day, which the standard one does not.</p>
+<h4 style="color:#714B67;margin:18px 0 4px 0;font-size:16px;">Why does my peak hour look different here than in the standard report?</h4>
+<p style="font-size:15px;line-height:1.6;color:#4a4a4a;">Because the hour is computed per row in the timezone of the order's own company rather than in UTC. A shop in Beirut that is busiest at 7pm shows a 17:00 peak in a UTC report, and somebody will build next month's rota on that. This is the difference that matters most in the whole module.</p>
+<h4 style="color:#714B67;margin:18px 0 4px 0;font-size:16px;">What happens to lines where no cost was recorded?</h4>
+<p style="font-size:15px;line-height:1.6;color:#4a4a4a;">A POS line with no cost has a margin equal to its entire revenue, which flatters any total it lands in. Rather than hide that, the report is explicit about it so you know which figures to trust and which products need their cost filling in.</p>
+<h4 style="color:#714B67;margin:18px 0 4px 0;font-size:16px;">Can I see what the discounts actually cost me?</h4>
+<p style="font-size:15px;line-height:1.6;color:#4a4a4a;">Yes, in money rather than in percent, which is the number that stings and the one a percent column hides. It is available per cashier, per product, per category, per customer and per point of sale.</p>
+<h4 style="color:#714B67;margin:18px 0 4px 0;font-size:16px;">Is it a pivot I can slice myself, or a fixed report?</h4>
+<p style="font-size:15px;line-height:1.6;color:#4a4a4a;">A pivot. Cashier, product, category, customer and point of sale are all available as dimensions, so you can group revenue, margin and discount given however the question needs.</p>
+<h4 style="color:#714B67;margin:18px 0 4px 0;font-size:16px;">Does it need Odoo Enterprise?</h4>
+<p style="font-size:15px;line-height:1.6;color:#4a4a4a;">No. It needs Point of Sale, which ships with Odoo Community, so it installs on Community and Enterprise alike, on Odoo 18, 19 and 20.</p>
+<h3 style="color:#261a24;margin-top:30px;">Changelog</h3>
+<div style="padding:18px;border:1px solid #e6dfe4;border-radius:10px;">
+<p style="margin:0 0 8px 0;color:#4a4a4a;font-size:15px;line-height:1.6;"><strong style="color:#261a24;">1.0.0</strong> &nbsp;<span style="color:#714B67;">December 2026</span><br/>One Point of Sale report carrying margin per line from recorded cost, discount cost in money, and hour of day and day of week computed in the company's own timezone, across cashier, product, category, customer and point of sale. Odoo 18, 19 and 20.</p>
+</div>
 <!-- najjarine-tech-contact -->
 <h3 style="color:#261a24;margin-top:30px;">Najjarine Tech</h3>
 <div style="padding:24px;border:1px solid #e6dfe4;border-radius:10px;">
