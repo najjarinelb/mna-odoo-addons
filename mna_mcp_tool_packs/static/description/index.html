@@ -64,6 +64,23 @@
 <p style="color:#4a4a4a;">Each model is exposed deliberately, and read, create and update are separate switches. The packs ship with read on and writing off, so connecting an assistant to your database cannot change anything until you decide it should.</p>
 <img src="04_exposed_models.png" style="max-width:100%;border:1px solid #e6dfe4;border-radius:10px;" alt="Exposed models with read allowed and create and update off"/>
 
+<h3 style="color:#261a24;margin-top:30px;">Questions buyers ask</h3>
+<h4 style="color:#714B67;margin:18px 0 4px 0;font-size:16px;">What does this add that the MCP server does not already do?</h4>
+<p style="font-size:15px;line-height:1.6;color:#4a4a4a;">The server on its own gives a client generic CRUD. That answers a question about one invoice well and a question about last month's sales badly, because the model has to page through hundreds of records and add them up itself. It will do that, and it will be wrong by a page. These eight tools aggregate inside PostgreSQL and hand back one short, exact answer.</p>
+<h4 style="color:#714B67;margin:18px 0 4px 0;font-size:16px;">Do I need the MCP Server module as well?</h4>
+<p style="font-size:15px;line-height:1.6;color:#4a4a4a;">Yes. This is an extension of it rather than a standalone server, so install MCP Server for Odoo first and this alongside it. Both are free and LGPL-3.</p>
+<h4 style="color:#714B67;margin:18px 0 4px 0;font-size:16px;">Does installing this widen what the AI can reach?</h4>
+<p style="font-size:15px;line-height:1.6;color:#4a4a4a;">No. The allowlist and the per model permissions in the MCP server still decide everything. These tools answer within the same boundary and through the same key, running as the same Odoo user.</p>
+<h4 style="color:#714B67;margin:18px 0 4px 0;font-size:16px;">What happens to a tool for an app I have not installed?</h4>
+<p style="font-size:15px;line-height:1.6;color:#4a4a4a;">It is hidden from the tool list entirely, so the client is never offered a purchase summary on a database with no Purchase app. The model does not waste a turn discovering that a tool cannot work.</p>
+<h4 style="color:#714B67;margin:18px 0 4px 0;font-size:16px;">Which eight tools are they?</h4>
+<p style="font-size:15px;line-height:1.6;color:#4a4a4a;">Sales: a period summary grouped by salesperson, customer, product, team or month, and an open pipeline with age in days. Accounting: aged receivable in the usual buckets, unpaid invoices with days overdue, and revenue per month or quarter net of credit notes. Inventory: stock on hand, optionally by location, and products at or below their reorder minimum with incoming quantities. Purchase: confirmed purchases grouped by vendor, product, buyer or month.</p>
+<h4 style="color:#714B67;margin:18px 0 4px 0;font-size:16px;">Is the call log the same one as the server's?</h4>
+<p style="font-size:15px;line-height:1.6;color:#4a4a4a;">Yes, these calls appear in the same audit log, with the user, the key, the arguments and the outcome, so there is one place to look rather than two.</p>
+<h3 style="color:#261a24;margin-top:30px;">Changelog</h3>
+<div style="padding:18px;border:1px solid #e6dfe4;border-radius:10px;">
+<p style="margin:0 0 8px 0;color:#4a4a4a;font-size:15px;line-height:1.6;"><strong style="color:#261a24;">1.0.0</strong> &nbsp;<span style="color:#714B67;">December 2026</span><br/>Eight aggregating MCP tools across sales, accounting, inventory and purchase, computed in PostgreSQL rather than paged through by the model, hidden when the app they report on is absent, and logged in the MCP server's own audit trail. Odoo 18, 19 and 20.</p>
+</div>
 <!-- najjarine-tech-contact -->
 <h3 style="color:#261a24;margin-top:30px;">Najjarine Tech</h3>
 <div style="padding:24px;border:1px solid #e6dfe4;border-radius:10px;">

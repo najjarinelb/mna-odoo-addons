@@ -54,6 +54,23 @@
     <figcaption style="color:#6b6b6b;font-size:14px;padding-top:8px;">Every tool call logged: user, key, tool, model, arguments and outcome.</figcaption>
   </figure>
 
+<h3 style="color:#261a24;margin-top:30px;">Questions buyers ask</h3>
+<h4 style="color:#714B67;margin:18px 0 4px 0;font-size:16px;">Odoo 20 has a native MCP server. Why would I install this?</h4>
+<p style="font-size:15px;line-height:1.6;color:#4a4a4a;">Odoo's native MCP server is Enterprise only. This gives Odoo 18, 19 and 20 the same capability on Community, serving Model Context Protocol at /mcp from Odoo itself with no bridge process and no middleware in between.</p>
+<h4 style="color:#714B67;margin:18px 0 4px 0;font-size:16px;">What can the AI actually reach when I install it?</h4>
+<p style="font-size:15px;line-height:1.6;color:#4a4a4a;">Nothing at all. It denies by default. A model is reachable only once you add it to the allowlist, and read, create and update are switched on separately for each one. An empty allowlist is a server that answers politely and returns nothing.</p>
+<h4 style="color:#714B67;margin:18px 0 4px 0;font-size:16px;">Does it bypass my access rights?</h4>
+<p style="font-size:15px;line-height:1.6;color:#4a4a4a;">No. Every key belongs to one Odoo user and every call runs as that user, so access rights and record rules apply exactly as they do in the interface. If that user cannot see a record in Odoo, the AI cannot see it either.</p>
+<h4 style="color:#714B67;margin:18px 0 4px 0;font-size:16px;">How do I revoke access in a hurry?</h4>
+<p style="font-size:15px;line-height:1.6;color:#4a4a4a;">Delete the key. Keys are stored hashed, shown once at creation, and can carry an expiry date. Deleting one revokes it immediately, and no password is involved anywhere.</p>
+<h4 style="color:#714B67;margin:18px 0 4px 0;font-size:16px;">Can I tell what the AI did afterwards?</h4>
+<p style="font-size:15px;line-height:1.6;color:#4a4a4a;">Yes. Every tool call is logged with the user, the key, the model, the arguments and the outcome, so the question of what was read or written, and by which key, has an answer.</p>
+<h4 style="color:#714B67;margin:18px 0 4px 0;font-size:16px;">Which MCP clients does it work with?</h4>
+<p style="font-size:15px;line-height:1.6;color:#4a4a4a;">Any client speaking standard Streamable HTTP and JSON-RPC 2.0. MCP revisions 2025-06-18, 2025-03-26 and 2024-11-05 are supported, which covers the current Claude and ChatGPT connectors among others.</p>
+<h3 style="color:#261a24;margin-top:30px;">Changelog</h3>
+<div style="padding:18px;border:1px solid #e6dfe4;border-radius:10px;">
+<p style="margin:0 0 8px 0;color:#4a4a4a;font-size:15px;line-height:1.6;"><strong style="color:#261a24;">1.0.0</strong> &nbsp;<span style="color:#714B67;">December 2026</span><br/>Model Context Protocol served from Odoo at /mcp: deny by default allowlist with per model read, create and update, hashed keys with optional expiry that run as a real Odoo user, a full audit log, eight standard tools, and Streamable HTTP with three MCP revisions. Odoo 18, 19 and 20, Community included.</p>
+</div>
 <!-- najjarine-tech-contact -->
 <h3 style="color:#261a24;margin-top:30px;">Najjarine Tech</h3>
 <div style="padding:24px;border:1px solid #e6dfe4;border-radius:10px;">
