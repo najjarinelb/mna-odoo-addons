@@ -144,6 +144,9 @@ def make_icon(path, code):
 
 MODULES = [
     # repo, module, code, title, subtitle
+    ("mna-odoo-apps", "mna_purchase_match", "3WM",
+     "Three Way Match and GRNI",
+     "Where the order, the receipt and the bill disagree, and what you owe"),
     ("mna-odoo-apps", "mna_object_storage", "OBJ",
      "Object Storage Offload",
      "Attachments in an S3 compatible bucket, with migration both ways"),
