@@ -144,6 +144,9 @@ def make_icon(path, code):
 
 MODULES = [
     # repo, module, code, title, subtitle
+    ("mna-odoo-apps", "mna_eos_benefits", "EOS",
+     "End of Service Benefits",
+     "Gratuity and indemnity, provided for monthly and settled on the way out"),
     ("mna-odoo-apps", "mna_purchase_match", "3WM",
      "Three Way Match and GRNI",
      "Where the order, the receipt and the bill disagree, and what you owe"),
