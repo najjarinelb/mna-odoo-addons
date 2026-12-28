@@ -387,6 +387,10 @@ MODULES = [
     ("mna-odoo-apps", "mna_mrp_cost_variance", "VAR",
      "Manufacturing Cost Variance",
      "Used too much, or paid too much: two different problems"),
+
+    ("mna-odoo-apps", "mna_deferred_revenue", "DEF",
+     "Deferred Revenue & Prepaid Expense",
+     "Earned over the months it covers, not the day it was invoiced"),
 ]
 
 
