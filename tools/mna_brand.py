@@ -144,6 +144,9 @@ def make_icon(path, code):
 
 MODULES = [
     # repo, module, code, title, subtitle
+    ("mna-odoo-apps", "mna_cost_allocation", "ALC",
+     "Cost Allocation",
+     "Share overhead pools over cost centres on a driver, step down service centres in sequence"),
     ("mna-odoo-apps", "mna_purchase_tender", "TND",
      "Purchase Tender",
      "Sealed bids, weighted scoring and a split award, with the purchase orders raised from it"),
